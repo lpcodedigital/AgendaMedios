@@ -220,3 +220,29 @@
 - Aprobación del Product Owner: cierre de T04 autorizado expresamente el 2026-12-09.
 - Resultado: T04 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda `IDLE`, sin tarea activa y con `allowed_files` vacío.
 - Alcance: no se abrió T05, no se modificó código de producto ni se repitieron operaciones mutantes; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-09 — T05 implementada y lista para cierre
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate AUTO condicionado a verificaciones verdes.
+- Alcance: bloqueo de dependencias transitivas, instalación desde locks en el Dockerfile y puerta completa con Ruff, cobertura, checks, migraciones, `pip check` y `pip-audit`.
+- Archivos: `requirements/base.lock`, `requirements/testing.lock`, `Dockerfile`, `Makefile`, `scripts/verify.sh`, `tests/smoke/test_dependencies.py` y `tests/smoke/test_verify_controls.py`. Todos dentro de `allowed_files`; `pyproject.toml` quedó sin cambios.
+- Locks: generados con `pip freeze` desde instalaciones limpias en `python:3.14.11-slim-trixie`, una para `requirements/base.txt` y otra para `requirements/testing.txt`. `base.lock` fija 21 paquetes (runtime y transitivas); `testing.lock` fija 55 (runtime, calidad y transitivas). Los manifiestos directos permanecen separados.
+- Dockerfile: etapa base instala `requirements/base.lock`; objetivo development instala `requirements/testing.lock`. Production conserva solo runtime y recolecta estáticos.
+- Puerta: `scripts/verify.sh` añade `python manage.py migrate --check` y `pip-audit --strict --no-deps -r requirements/testing.lock`, sin `--fix` ni supresión de fallos. `make verify` aplica migraciones en el entorno testing aislado antes de ejecutar la puerta.
+- Pruebas: `test_dependencies.py` compara versiones directas contra `tech-stack.md` (normalización PEP 503), exige fijaciones exactas y consistencia entre manifiestos y locks, y comprueba que los locks cubren transitivas. `test_verify_controls.py` exige todos los controles de la puerta, fallo inmediato y ausencia de autocorrección.
+- Context7: consultada la documentación oficial de pip-audit 2.10.1 (`--no-deps` para entradas totalmente fijadas, `--strict`, códigos de salida 0/1, sin `--fix`) y de pip (`pip freeze` produce fijaciones `==`; no calcula un lock por sí mismo).
+- Verify ejecutado: `make verify`.
+- Resultado: Ruff lint/format sin hallazgos; Django checks sin incidencias; `makemigrations --check` y `migrate --check` sin cambios pendientes; **83 pruebas verdes**; cobertura 92 %; `pip check` sin dependencias rotas; `pip-audit` con lock completo reportó **no known vulnerabilities**; salida 0.
+- Verificación adicional: `make check-prod` construyó la imagen production instalando desde `base.lock`, recolectó 7 estáticos y solo conservó el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Estado: T05 marcada `READY_FOR_REVIEW`; `current-task.json` conserva T05 y sus `allowed_files` con estado `READY_FOR_REVIEW`.
+- Desviaciones: ninguna fuera de alcance; no se actualizaron versiones ni se añadieron dependencias; no se tocaron especificaciones, constitución, `AGENTS.md` ni secretos; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-09 — T05 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T05, comunicado por el Product Owner tras la sesión independiente de revisión.
+- Evidencia: la revisión independiente consideró el entregable y los resultados registrados en la entrada anterior: locks completos para runtime y testing, Dockerfile instalando desde locks, puerta definitiva sin autocorrección, `make verify` con Ruff lint/format, Django checks, ambos controles de migraciones, 83 pruebas verdes, 92 % de cobertura, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas. `make check-prod` también quedó registrado como verificación adicional satisfactoria.
+- Aprobación del Product Owner: cierre de T05 aprobado expresamente el 2026-12-09.
+- Resultado: T05 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
+- Alcance: no se abrió T06, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
+
