@@ -372,3 +372,35 @@
 - Aprobación del Product Owner: cierre de T01 y su gate humano de modelo de usuarios, roles y migraciones aprobados expresamente el 2026-12-10.
 - Resultado: T01 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
 - Alcance: no se abrió T02, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T02 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — modelo de auditoría y migraciones.
+- Alcance: implementación de `apps.audit` con `AuditEvent` append-only, permiso `audit.view_audit`, servicio central `record_event` sin secretos, señales de autenticación y pruebas. Todos los cambios de producto quedaron dentro de `allowed_files` de T02.
+- Context7: documentación Django 5.2 servida por `/websites/djangoproject_en`. Se verificaron los argumentos de `user_logged_in`, `user_logged_out` y `user_login_failed`, el uso de `post_migrate`, `Meta.permissions`, `Meta.indexes` y las restricciones del modelo.
+- Archivos creados: `apps/audit/__init__.py`, `apps/audit/apps.py`, `apps/audit/models.py`, `apps/audit/services.py`, `apps/audit/signals.py`, `apps/audit/migrations/__init__.py`, `apps/audit/migrations/0001_initial.py`, `tests/audit/__init__.py`, `tests/audit/conftest.py`, `tests/audit/test_models.py`, `tests/audit/test_events.py` y `tests/audit/test_auth_signals.py`.
+- Archivos modificados: `apps/accounts/roles.py` (permiso `audit.view_audit` para Administrador), `config/settings/base.py` (registro de `apps.audit` antes de `apps.accounts`) y `tests/accounts/test_roles.py` (permisos exactos y herencia).
+- Entregable:
+  - `AuditEvent` con `occurred_at`, actor nullable con `PROTECT`, acción, módulo, resultado `SUCCESS`/`FAILURE`, objetivo seguro y descripción; orden descendente e índices por fecha, actor, acción y módulo; permiso `audit.view_audit`.
+  - Inmutabilidad desde la aplicación: bloqueo de actualizaciones y eliminaciones por instancia y por queryset; sin campo `updated_at`.
+  - Servicio `record_event` con valores controlados, límites de longitud, rechazo de actores no persistidos y firma que no admite credenciales, contraseñas ni tokens. Helpers `record_success` y `record_failure`.
+  - Señales de login exitoso, logout y login fallido; el fallo registra solo el nombre de usuario objetivo y nunca la contraseña. Escribir un evento no genera otro evento.
+  - Migración `audit.0001_initial` generada con `manage.py makemigrations audit` y aplicada en la base de testing.
+  - Pruebas: 41 pruebas específicas de auditoría y roles, incluyendo permisos, índices, inmutabilidad, validaciones, señales, ausencia de secretos y ausencia de bucles.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida con `collectstatic`; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (67 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **135 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Incidencia y autocorrección (ciclo 1): la primera ejecución de pruebas falló porque `sync_role_groups` se ejecutaba con `sender=accounts` antes de que `create_permissions` creara el permiso de `audit`. Se corrigió registrando `apps.audit` antes de `apps.accounts`, de modo que el permiso ya existe cuando se sincronizan los grupos; la verificación completa posterior quedó verde.
+- Seguridad: las pruebas usan contraseñas desechables; no se registraron secretos ni valores sensibles. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la inmutabilidad se refuerza también a nivel de `QuerySet`; se añadieron `record_success`/`record_failure` como atajos del servicio central. No se amplió el alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T02 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T02 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T02 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T02, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 135 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; migración `audit.0001` aplicada en base de testing; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/audit/**`, `apps/accounts/roles.py`, `config/settings/base.py`, `tests/audit/**`, `tests/accounts/test_roles.py`) quedan dentro de `allowed_files` de T02; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; sin coincidencias de secretos en la búsqueda estática sobre `apps/audit`.
+- Aprobación del Product Owner: cierre de T02 y su gate humano de modelo de auditoría y migraciones aprobados expresamente el 2026-12-10.
+- Resultado: T02 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
