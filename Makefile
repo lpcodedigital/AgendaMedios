@@ -1,0 +1,28 @@
+# Comandos frecuentes de AgendaMedios.
+COMPOSE_DEV := docker compose -f compose.yaml -f compose.dev.yaml
+COMPOSE_TEST := docker compose -f compose.yaml -f compose.test.yaml
+
+.PHONY: help prepare up down migrate test verify
+
+help: ## Muestra los comandos disponibles.
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+
+prepare: ## Crea .env desde .env.example si no existe (sin sobrescribir).
+	@if [ ! -f .env ]; then cp .env.example .env && echo "Creado .env desde .env.example"; else echo ".env ya existe; no se sobrescribe"; fi
+
+up: ## Arranca development (solo loopback) sin eliminar volúmenes.
+	$(COMPOSE_DEV) up -d --build
+
+down: ## Detiene development sin eliminar volúmenes.
+	$(COMPOSE_DEV) down
+
+migrate: ## Aplica migraciones iniciales en development.
+	$(COMPOSE_DEV) exec web python manage.py migrate
+
+test: ## Ejecuta la suite en el entorno testing aislado.
+	$(COMPOSE_TEST) run --rm web pytest
+
+verify: ## Valida Compose y ejecuta la puerta de calidad en testing.
+	$(COMPOSE_DEV) config >/dev/null
+	$(COMPOSE_TEST) config >/dev/null
+	$(COMPOSE_TEST) run --rm web ./scripts/verify.sh

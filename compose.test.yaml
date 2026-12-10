@@ -1,0 +1,34 @@
+# Entorno de testing aislado: sin puertos publicados y con volumen propio.
+name: agendamedios-test
+
+services:
+  db:
+    environment:
+      POSTGRES_DB: agendamedios_test
+      POSTGRES_USER: agendamedios_test
+      POSTGRES_PASSWORD: agendamedios_test_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  web:
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.testing
+      POSTGRES_DB: agendamedios_test
+      POSTGRES_USER: agendamedios_test
+      POSTGRES_PASSWORD: agendamedios_test_password
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      MEDIA_ROOT: /data/media
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
+      COVERAGE_FILE: /tmp/.coverage
+      RUFF_CACHE_DIR: /tmp/.ruff_cache
+    volumes:
+      - .:/app:ro
+      - media_data:/data/media
+
+volumes:
+  postgres_data:
+    name: agendamedios_test_postgres
+  media_data:
+    name: agendamedios_test_media

@@ -47,9 +47,9 @@
 - **Verify:** `docker build --target development -t agendamedios-base:dev . && docker run --rm agendamedios-base:dev ./scripts/verify.sh`.
 - **Cierre esperado:** imagen construida, imports críticos, Ruff, Django checks y pruebas iniciales verdes; detenerse en `READY_FOR_REVIEW` para aprobación humana.
 
-## - [ ] T02 — Development, testing y PostgreSQL
+## - [x] T02 — Development, testing y PostgreSQL
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — infraestructura y migraciones iniciales.
 - **Dependencias:** T01 `COMPLETED`.
 - **allowed_files:**
