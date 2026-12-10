@@ -634,3 +634,37 @@
 - `progress/current-task.json` permanece `IDLE`, sin tarea activa, con `responsable: null` y `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas como referencia de la última fase cerrada.
 - Verificación: `python3 -m json.tool` válido; `git diff --check` sin errores; búsqueda estática de patrones de secretos sin coincidencias; sin cambios en código de producto, dependencias ni entorno.
 - Alcance: no se abrió la fase 3, no se generó `spec.md`, `plan.md` ni `task.md` de otra feature, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Inicio de especificación de Directorio
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación funcional: catálogo de 106 municipios de Yucatán, localidad como texto libre, folio único `DIR-000001`, solo Nombre y Tipo de registro obligatorios, contactos/cuentas múltiples opcionales y eliminación física protegida para administradores.
+- Entregable: `spec/features/03-directorio/spec.md`, con alcance, doce reglas de negocio, catorce criterios de aceptación, riesgos, gates y evidencias de cierre.
+- Actualización: `AGENTS.md`, roadmap, README y puntero reflejan `03-directorio` en especificación, con `IDLE` y sin plan, tareas ni archivos permitidos.
+- Alcance: no se generaron `plan.md`, `task.md` ni código de producto; no se invocaron subagentes ni se realizaron commits o mutaciones de git.
+
+## 2026-12-10 — Plan y tareas de Directorio documentados
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación: el Product Owner aprobó `spec/features/03-directorio/spec.md`.
+- Investigación: Context7 `/websites/djangoproject_en` sirvió documentación Django 5.2 estable al no existir índice específico de 5.2.20. Se verificaron ORM, búsqueda/filtros, `select_related`/`prefetch_related`, paginación, formularios inline y migraciones de datos.
+- Entregables: `plan.md` con modelos, folio, catálogo municipal, permisos, auditoría, búsqueda, formularios, rutas y pruebas; `task.md` con siete tareas, gates y `allowed_files`.
+- Decisiones técnicas: catálogo municipal embebido y versionado con carga idempotente; folio derivado de la PK dentro de transacción; paginación de 25; eliminación protegida preparada para Pagos.
+- Actualización: `AGENTS.md`, roadmap, README y puntero apuntan a `03-directorio`; el puntero queda `IDLE`, sin tarea activa ni archivos permitidos.
+- Estado: plan y tareas `PENDIENTES DE AUTORIZACIÓN`; no se creó código de producto ni se ejecutaron migraciones.
+
+## 2026-12-10 — Validación documental de Directorio
+
+- La carpeta contiene únicamente `spec.md`, `plan.md` y `task.md`.
+- `task.md` contiene siete tareas `TODO`, con dependencias, gates, `allowed_files`, entregables y verificaciones.
+- La especificación está `APROBADA`; plan y tareas permanecen pendientes de autorización.
+- El puntero apunta a `03-directorio` en `IDLE`, con rutas de spec/plan/task y `allowed_files` vacío.
+- Validaciones estáticas: JSON válido, `git diff --check` sin errores y búsqueda de secretos sin coincidencias.
+- Sin cambios en código de producto ni ejecución de pruebas runtime.
+
+## 2026-12-10 — Autorización de plan y tareas de Directorio
+
+- Rol: Product Owner.
+- Aprobación: `plan.md` y `task.md` de `03-directorio` autorizados para ejecución; T01 queda lista para apertura en una sesión Worker.
+- Estado del puntero: feature `03-directorio`, sin tarea activa, `IDLE`, rutas de spec/plan/task y `allowed_files` vacío.
+- Alcance: no se abrió T01 ni se creó código de producto; solo se actualizaron estado documental y bitácora.

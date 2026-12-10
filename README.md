@@ -6,7 +6,9 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 Las features `01-base-proyecto` y `02-usuarios-seguridad` están completadas y auditadas. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10. No hay feature activa ni tarea abierta; la siguiente fase (`03-directorio`) queda pendiente de aprobación del Product Owner y de su especificación, plan y tareas antes de iniciar implementación.
+La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10.
+
+La feature activa es `03-directorio`; su especificación, plan y tareas están aprobados y autorizados. T01 está pendiente de apertura en una sesión Worker. Todavía no existe implementación de ese módulo.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -15,6 +17,7 @@ La documentación funcional y técnica se encuentra en:
 - `spec/constitution/`: misión, roadmap y stack aprobados.
 - `spec/features/01-base-proyecto/`: especificación, plan y tareas de la base completada.
 - `spec/features/02-usuarios-seguridad/`: especificación, plan y tareas de la feature completada.
+- `spec/features/03-directorio/`: especificación, plan y tareas de la feature activa.
 - `progress/`: puntero de estado e historial de evidencias.
 
 ## Stack aprobado
