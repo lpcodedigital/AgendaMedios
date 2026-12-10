@@ -298,3 +298,12 @@
 - Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda `IDLE`, sin tarea activa y con `allowed_files` vacío.
 - Alcance: no se abrió T07, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git. La feature `01-base-proyecto` permanece pendiente de su auditoría independiente de cierre.
 
+## 2026-12-10 — T07 aprobada y feature base cerrada
+
+- Rol: Reviewer independiente y Product Owner; registro del veredicto y cierre final ejecutados por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T07 y la auditoría independiente de cierre, comunicado por el Product Owner el 2026-12-10.
+- Evidencia: auditoría de los criterios CA-01 a CA-10, archivos permitidos, dependencias, migraciones, configuración, secretos e historial. La evidencia operativa previa registra `make smoke`, `make verify` y `make check-prod` verdes; 87 pruebas aprobadas, 92 % de cobertura, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; persistencia y aislamiento comprobados; autoprueba de la puerta revertida; ausencia del archivo temporal y de la tabla técnica residual. CA-10 queda satisfecho con este veredicto y la aprobación del Product Owner.
+- Aprobación del Product Owner: cierre de T07 y de la feature `01-base-proyecto` autorizado expresamente el 2026-12-10.
+- Resultado: T07 marcada `COMPLETED` con checkbox actualizado; la feature `01-base-proyecto` queda `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
+- Alcance: no se abrió otra tarea ni se planificó otra feature, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
+
