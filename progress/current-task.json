@@ -1,11 +1,11 @@
 {
   "proyecto": "AgendaMedios",
-  "feature_activa": "01-base-proyecto",
+  "feature_activa": "02-usuarios-seguridad",
   "tarea_activa": null,
   "estado": "IDLE",
   "responsable": null,
-  "spec": "spec/features/01-base-proyecto/spec.md",
-  "plan": "spec/features/01-base-proyecto/plan.md",
-  "task": "spec/features/01-base-proyecto/task.md",
+  "spec": "spec/features/02-usuarios-seguridad/spec.md",
+  "plan": "spec/features/02-usuarios-seguridad/plan.md",
+  "task": "spec/features/02-usuarios-seguridad/task.md",
   "allowed_files": []
 }

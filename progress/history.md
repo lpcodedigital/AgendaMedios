@@ -307,3 +307,38 @@
 - Resultado: T07 marcada `COMPLETED` con checkbox actualizado; la feature `01-base-proyecto` queda `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
 - Alcance: no se abrió otra tarea ni se planificó otra feature, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
 
+## 2026-12-10 — Inicio de especificación de usuarios y seguridad
+
+- Rol: Product Owner y Lead Planner.
+- Decisión funcional: las cuentas de usuario se desactivarán y podrán reactivarse; no se eliminarán físicamente. Se conservarán sus referencias de auditoría y se invalidarán sus sesiones al desactivarlas.
+- Protecciones aprobadas para proponer en la especificación: solo administradores gestionan el estado de cuentas; se impide autodesactivación y pérdida del último administrador activo.
+- Corrección documental: `AGENTS.md`, `roadmap.md` y `README.md` ahora reflejan `01-base-proyecto` como completada y los comandos reales de la base.
+- Entregable: `spec/features/02-usuarios-seguridad/spec.md`, con ocho reglas de negocio, trece criterios de aceptación, riesgos, gates y evidencias de cierre.
+- Estado: especificación `PENDIENTE DE APROBACIÓN`; no se generaron `plan.md`, `task.md` ni código de producto; el puntero permanece `IDLE` en la feature anterior hasta autorizar la nueva planificación.
+
+## 2026-12-10 — Plan y tareas de usuarios y seguridad documentados
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación: el Product Owner aprobó `spec/features/02-usuarios-seguridad/spec.md`.
+- Investigación: Context7 `/websites/djangoproject_en` sirvió documentación Django 5.2 estable al no existir índice específico de 5.2.20. Se verificaron autorización, grupos/permisos, formularios y hashing de contraseñas, señales de autenticación, sesiones, middleware y `post_migrate`; se contrastó con documentación oficial.
+- Entregables: `plan.md` con perfil, roles, sesiones, contraseñas, auditoría, rutas, pruebas y trazabilidad; `task.md` con ocho tareas, gates y `allowed_files`.
+- Decisión técnica propuesta sujeta a la autorización del plan: las cuentas creadas por administradores reciben contraseña temporal mostrada una vez y cambio obligatorio.
+- Actualización: `AGENTS.md`, roadmap, README y puntero apuntan a `02-usuarios-seguridad`; el puntero queda `IDLE`, sin tarea ni archivos permitidos.
+- Estado: plan y tareas `PENDIENTES DE AUTORIZACIÓN`; no se creó código de producto ni se ejecutaron migraciones.
+
+## 2026-12-10 — Validación documental de usuarios y seguridad
+
+- La carpeta de la feature contiene únicamente `spec.md`, `plan.md` y `task.md`.
+- `task.md` contiene ocho tareas `TODO`, con dependencias, gates, `allowed_files`, entregables y verificaciones.
+- Se ordenaron contraseñas antes de administración de usuarios para garantizar que toda cuenta creada con cambio obligatorio disponga de su ruta.
+- Se actualizaron estados en `AGENTS.md`, roadmap, README y puntero; la feature activa es `02-usuarios-seguridad` en `IDLE`.
+- Validaciones estáticas: JSON válido, `git diff --check` sin errores y búsqueda de secretos sin coincidencias.
+- Sin cambios en código de producto ni ejecución de pruebas runtime, ya que esta actuación fue exclusivamente documental.
+
+## 2026-12-10 — Autorización de plan y tareas de usuarios y seguridad
+
+- Rol: Product Owner.
+- Aprobación: `plan.md` y `task.md` de `02-usuarios-seguridad` autorizados para ejecución; T01 queda lista para apertura en una sesión Worker.
+- Estado del puntero: feature `02-usuarios-seguridad`, sin tarea activa, `IDLE`, rutas de spec/plan/task y `allowed_files` vacío.
+- Alcance: no se abrió T01 ni se creó código de producto; esta actuación solo actualizó estado documental y bitácora.
+
