@@ -23,13 +23,22 @@ def test_administrator_permissions_are_exact():
 
     permissions = set(administrator.permissions.values_list("content_type__app_label", "codename"))
 
-    assert permissions == {("accounts", "manage_users"), ("audit", "view_audit")}
+    assert permissions == {
+        ("accounts", "manage_users"),
+        ("audit", "view_audit"),
+        ("directory", "view_directoryentry"),
+        ("directory", "add_directoryentry"),
+        ("directory", "change_directoryentry"),
+        ("directory", "delete_directoryentry"),
+    }
 
 
 @pytest.mark.django_db
-def test_editor_and_visor_have_no_administrative_permissions():
+def test_editor_and_visor_have_only_directory_permissions():
     for role_name in (roles.EDITOR, roles.VISOR):
-        assert not Group.objects.get(name=role_name).permissions.exists()
+        permissions = Group.objects.get(name=role_name).permissions
+        assert set(permissions.values_list("content_type__app_label", flat=True)) == {"directory"}
+        assert not permissions.filter(content_type__app_label__in=["accounts", "audit"]).exists()
 
 
 @pytest.mark.django_db
@@ -38,7 +47,7 @@ def test_sync_is_idempotent():
     roles.sync_role_groups()
 
     assert Group.objects.filter(name__in=roles.ROLE_NAMES).count() == 3
-    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 2
+    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 6
 
 
 @pytest.mark.django_db
@@ -52,7 +61,8 @@ def test_sync_removes_stale_permissions():
 
     roles.sync_role_groups()
 
-    assert not editor.permissions.exists()
+    assert not editor.permissions.filter(content_type__app_label="accounts").exists()
+    assert editor.permissions.count() == 3
 
 
 @pytest.mark.django_db
@@ -62,6 +72,7 @@ def test_role_permissions_are_inherited_by_group_members(make_user):
 
     assert user.has_perm("accounts.manage_users")
     assert user.has_perm("audit.view_audit")
+    assert user.has_perm("directory.delete_directoryentry")
 
 
 @pytest.mark.django_db

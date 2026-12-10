@@ -18,9 +18,9 @@
 
 ---
 
-## - [ ] T01 — Modelos, municipios, permisos y auditoría
+## - [x] T01 — Modelos, municipios, permisos y auditoría
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y aprobación del gate humano (esquema, catálogo municipal, permisos y migraciones) por el Product Owner (2026-12-10). `make check-prod && make verify` verdes: 260 pruebas, cobertura 96 %; catálogo validado contra INEGI.
 - **Gate:** HUMANO — esquema, catálogo municipal, permisos y migraciones.
 - **Dependencias:** especificación y plan autorizados.
 - **allowed_files:**
