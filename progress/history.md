@@ -517,3 +517,46 @@
 - Motivo: ambos documentos comunicaban un estado anterior al cierre aprobado de T03, T04 y T05.
 - Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
 - Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T06 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — credenciales, aprovisionamiento y consulta administrativa.
+- Alcance: consulta de auditoría de solo lectura exclusiva de administradores, filtros simples, eventos de consulta sin bucles, comando inicial idempotente sin secretos y objetivo `make provision`. Todos los cambios de producto quedaron dentro de `allowed_files` de T06.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron comandos de gestión (`BaseCommand`, `handle`, `call_command`, `CommandError`), `permission_required`/`PermissionDenied` y la protección con `LoginRequiredMiddleware`.
+- Archivos creados: `apps/audit/views.py`, `apps/audit/urls.py`, `apps/accounts/management/__init__.py`, `apps/accounts/management/commands/__init__.py`, `apps/accounts/management/commands/provision_initial_users.py`, `templates/audit/event_list.html`, `templates/audit/event_detail.html`, `tests/audit/test_views.py` y `tests/accounts/test_provision.py`.
+- Archivos modificados: `apps/audit/services.py` (filtros de consulta y registro de acceso), `config/urls.py` (namespace `audit`), `templates/base.html` (enlace de Auditoría con permiso), `.env.example` (variables `INITIAL_*`), `Makefile` (objetivo `provision`) y `README.md` (estado y uso de aprovisionamiento/auditoría).
+- Entregable:
+  - Rutas `audit:event_list` y `audit:event_detail`, de solo GET y exclusivas de `audit.view_audit`; los intentos no autorizados se auditan como `FAILURE`.
+  - Listado con filtros simples por fecha, actor, acción, módulo y resultado; los valores inválidos se ignoran sin romper la vista. Cada consulta registra un único evento `VIEW_AUDIT` sin auditar la escritura ni generar bucles.
+  - Detalle de solo lectura sin rutas de edición o eliminación; un evento inexistente responde 404 y queda auditado.
+  - Comando `provision_initial_users` idempotente: crea solo cuentas faltantes, no sobrescribe contraseñas existentes, asigna rol y perfil, no exige cambio inicial y falla sin crear altas parciales cuando falta o es inválida una contraseña. No imprime contraseñas.
+  - `make provision` ejecuta el comando en development; `.env.example` solo contiene nombres y valores vacíos de ejemplo.
+- Pruebas: 20 casos de prueba nuevos (10 de vistas de auditoría y 10 de aprovisionamiento) que cubren permisos por rol, filtros, auditoría de consultas, ausencia de bucles, rutas de solo lectura, idempotencia, contraseñas, roles y configuración.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (88 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **217 pruebas aprobadas**; cobertura **95 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan contraseñas desechables; `.env.example` no contiene secretos reales; no se registraron contraseñas ni tokens en logs, auditoría o documentación. No se realizaron commits ni mutaciones de git.
+- Desviaciones: el comando no reasigna el rol de una cuenta existente con otro rol; falla de forma explícita para evitar cambios destructivos y conserva la contraseña existente. Las cuentas existentes sin rol reciben el rol esperado. No se ejecutó `make provision` sobre la base de development para no crear cuentas reales; el comando se validó con 10 pruebas aisladas. No se amplió alcance ni se tocaron `spec.md`, `plan.md`, constitución o `AGENTS.md`.
+- Estado: T06 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T06 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T06 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T06, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión; no se invocó al Reviewer como subagente ni se repitieron operaciones mutantes.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 217 pruebas aprobadas, cobertura 95 %, Ruff lint/format sin hallazgos (88 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura): los archivos nuevos y modificados de producto (`apps/audit/{views,urls}.py`, `apps/audit/services.py`, `apps/accounts/management/__init__.py`, `apps/accounts/management/commands/__init__.py`, `apps/accounts/management/commands/provision_initial_users.py`, `config/urls.py`, `templates/base.html`, `templates/audit/{event_list,event_detail}.html`, `.env.example`, `Makefile`, `README.md`, `tests/audit/test_views.py`, `tests/accounts/test_provision.py`) quedan dentro de `allowed_files` de T06; `git status` no muestra archivos de producto fuera de esa lista; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; `.env.example` solo contiene nombres de variables `INITIAL_*` con valores vacíos y comentarios sin secretos.
+- Aprobación del Product Owner: cierre de T06 y su gate humano de credenciales, aprovisionamiento y consulta administrativa aprobados expresamente el 2026-12-10.
+- Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente de decisión: `AGENTS.md` («la siguiente tarea es T06»), `spec/constitution/roadmap.md` (fase 2: «T01 a T05 completadas; T06 pendiente») y `README.md` conservan el estado anterior y requieren aprobación del Product Owner para sincronizarse con la siguiente tarea (T07).
+- Alcance: no se abrió T07, no se modificó código de producto, no se editaron especificaciones ni constitución y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en AGENTS.md, roadmap y README
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambios:
+  - `AGENTS.md`: la línea de estado pasa de «T01 a T05 están `COMPLETED`; la siguiente tarea es T06» a «T01 a T06 están `COMPLETED`; la siguiente tarea es T07».
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 (`02-usuarios-seguridad`) pasa de «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente» a «EN EJECUCIÓN — T01 a T06 completadas; T07 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: la sección «Estado actual» pasa a «T01 a T06 completadas (… consulta de auditoría y cuentas iniciales)» y «la siguiente tarea será T07 (integración y humo de seguridad), pendiente de apertura en una sesión Worker».
+- Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T06.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.

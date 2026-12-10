@@ -1,4 +1,6 @@
-"""Servicio central para registrar eventos de auditoría sin secretos."""
+"""Servicio central para registrar y consultar auditoría sin secretos."""
+
+from datetime import date
 
 from .models import AuditEvent
 
@@ -72,3 +74,50 @@ def record_success(**kwargs):
 def record_failure(**kwargs):
     """Atajo para un evento fallido sin datos sensibles."""
     return record_event(result=AuditEvent.Result.FAILURE, **kwargs)
+
+
+def filter_events(
+    *,
+    date_from=None,
+    date_to=None,
+    actor="",
+    action="",
+    module="",
+    result="",
+):
+    """Devuelve los eventos que cumplen filtros simples y controlados.
+
+    Los filtros de fecha se aplican sobre la fecha local del proyecto. Los
+    valores de acción, módulo y resultado deben llegar ya validados; un valor
+    vacío no filtra.
+    """
+    events = AuditEvent.objects.select_related("actor")
+    if isinstance(date_from, date):
+        events = events.filter(occurred_at__date__gte=date_from)
+    if isinstance(date_to, date):
+        events = events.filter(occurred_at__date__lte=date_to)
+    if actor:
+        events = events.filter(actor__username__icontains=actor)
+    if action:
+        events = events.filter(action=action)
+    if module:
+        events = events.filter(module=module)
+    if result:
+        events = events.filter(result=result)
+    return events
+
+
+def record_audit_access(*, actor, description, target_type="", target_id=""):
+    """Audita una consulta de auditoría sin generar eventos en bucle.
+
+    El servicio central de registro no emite señales al guardar un evento, por
+    lo que una consulta deja exactamente un evento y no se audita a sí mismo.
+    """
+    return record_success(
+        action=AuditEvent.Action.VIEW_AUDIT,
+        module=AuditEvent.Module.AUDIT,
+        actor=actor,
+        target_type=target_type,
+        target_id=target_id,
+        description=description,
+    )
