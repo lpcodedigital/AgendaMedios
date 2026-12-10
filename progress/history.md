@@ -129,3 +129,26 @@
 - Aprobación del Product Owner: cierre de T02 y su gate de infraestructura/migraciones aprobados expresamente el 2026-12-09.
 - Resultado: T02 marcada `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
 - Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
+
+## 2026-12-09 — T03 implementada y verificada
+
+- Rol: Worker (`deepseek/deepseek-flash`).
+- Alcance: settings production estrictos sin valores por defecto para secretos; objetivo Docker `production` con Gunicorn y estáticos recolectados; override `compose.prod.yaml` sin código montado ni puertos publicados; validación controlada sin secretos reales; documentación de variables production en `.env.example`; objetivos `check-prod` y validación del modelo Compose production en `make verify`; pruebas de configuración y de Compose production.
+- Archivos: `config/settings/production.py`, `compose.prod.yaml`, `Dockerfile`, `Makefile`, `.env.example`, `scripts/check-production.sh`, `tests/config/test_production.py` y `tests/smoke/test_compose.py`. Todos dentro de `allowed_files`; `scripts/verify.sh` no requirió cambios.
+- Context7: consultados Django 5.2 (checklist de despliegue, `DEBUG`, `SECRET_KEY`, cookies seguras, `check --deploy`), Docker Compose (fusión con `-f`, `env_file`, `config --no-env-resolution`) y Gunicorn (`--bind`, `--workers`, `config.wsgi:application`).
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado: modelo Compose production válido sin `.env.prod`; imagen `production` construida con Gunicorn y sin dependencias de testing; settings production con valores de prueba controlados y DEBUG desactivado; cookies seguras y redirección SSL activas; `manage.py check --deploy` sin errores, con el aviso `security.W004` de HSTS documentado como pendiente de dominio/TLS; `make verify` con Ruff lint/format, Django checks, `makemigrations --check`, 63 pruebas verdes (92 % de cobertura) y `pip check` correcto.
+- Aislamiento: la validación production no usó secretos reales, no creó `.env.prod`, no desplegó Nginx ni publicó puertos.
+- Incidencias y corrección: una línea excedía el límite de Ruff y una prueba de comodines no cubría patrones como `*.example.com`; corregidas dentro de `allowed_files` en el primer ciclo de autocorrección.
+- Desviación: en Docker Compose v2.39.4 `config --no-env-resolution` seguía exigiendo `.env.prod`; se añadió `--no-interpolate` para validar el modelo sin el archivo, sin interpolar secretos.
+- Estado: T03 marcada `READY_FOR_REVIEW`; pendiente de sesión independiente de Reviewer y aprobación humana del gate de configuración de producción.
+- Alcance: no se abrió otra tarea, no se modificaron especificaciones, constitución ni `AGENTS.md`, y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-09 — T03 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T03, comunicado por el Product Owner tras la sesión independiente de revisión.
+- Evidencia: la revisión independiente consideró el entregable y los resultados registrados en la entrada anterior: Compose production válido sin `.env.prod`, imagen production construida con Gunicorn y sin dependencias de testing, settings estrictos con DEBUG desactivado y cookies/redirección SSL seguras, `check --deploy` sin errores salvo el aviso HSTS pendiente de dominio/TLS, y `make verify` con 63 pruebas verdes y 92 % de cobertura.
+- Aprobación del Product Owner: cierre de T03 y su gate de configuración de producción aprobados expresamente el 2026-12-09.
+- Resultado: T03 marcada `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
+- Alcance: no se abrió T04, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.

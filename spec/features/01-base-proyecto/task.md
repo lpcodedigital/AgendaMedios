@@ -68,9 +68,9 @@
 - **Verify:** `make prepare && make up && make migrate && make test && make verify`.
 - **Cierre esperado:** development y testing operativos; migraciones iniciales aplicadas únicamente en los entornos autorizados; `READY_FOR_REVIEW`.
 
-## - [ ] T03 — Configuración production sin despliegue
+## - [x] T03 — Configuración production sin despliegue
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — configuración de producción.
 - **Dependencias:** T02 `COMPLETED`.
 - **allowed_files:**
