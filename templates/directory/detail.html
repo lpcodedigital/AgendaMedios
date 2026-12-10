@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entry.name }} — Directorio{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-secondary font-monospace">{{ entry.folio }}</span>
+        <span class="badge bg-info text-dark">{{ entry.get_kind_display }}</span>
+      </div>
+      <h1 class="h3 mb-1">{{ entry.name }}</h1>
+      <p class="text-muted mb-0">Detalle del registro del Directorio.</p>
+    </div>
+    <a href="{% url 'directory:list' %}" class="btn btn-outline-secondary">
+      Volver al listado
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Datos generales</div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Folio</dt>
+            <dd class="col-sm-8 font-monospace">{{ entry.folio }}</dd>
+            <dt class="col-sm-4">Nombre</dt>
+            <dd class="col-sm-8">{{ entry.name }}</dd>
+            <dt class="col-sm-4">Tipo de registro</dt>
+            <dd class="col-sm-8">{{ entry.get_kind_display }}</dd>
+            <dt class="col-sm-4">Medio</dt>
+            <dd class="col-sm-8">{{ entry.medium|default:"—" }}</dd>
+            <dt class="col-sm-4">Tipo de medio</dt>
+            <dd class="col-sm-8">{{ entry.medium_type|default:"—" }}</dd>
+            <dt class="col-sm-4">Responsable</dt>
+            <dd class="col-sm-8">{{ entry.responsible|default:"—" }}</dd>
+            <dt class="col-sm-4">Cantidad acordada</dt>
+            <dd class="col-sm-8">
+              {% if entry.agreed_amount is not None %}
+                ${{ entry.agreed_amount|floatformat:2 }}
+              {% else %}
+                —
+              {% endif %}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Ubicación</div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Municipio</dt>
+            <dd class="col-sm-8">{{ entry.municipality.name|default:"—" }}</dd>
+            <dt class="col-sm-4">Localidad</dt>
+            <dd class="col-sm-8">{{ entry.locality|default:"—" }}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Contactos</div>
+        <div class="card-body">
+          {% if entry.contacts.all %}
+            <ul class="list-group list-group-flush">
+              {% for contact in entry.contacts.all %}
+                <li class="list-group-item d-flex justify-content-between gap-3 px-0">
+                  <span class="text-muted">{{ contact.get_kind_display }}</span>
+                  <span>{{ contact.value }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted mb-0">Sin contactos registrados.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Cuentas bancarias</div>
+        <div class="card-body">
+          {% if entry.bank_accounts.all %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Tarjeta</th>
+                    <th scope="col">Cuenta</th>
+                    <th scope="col">Clave</th>
+                    <th scope="col">Institución</th>
+                    <th scope="col">Titular</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for account in entry.bank_accounts.all %}
+                    <tr>
+                      <td>{{ account.card_number|default:"—" }}</td>
+                      <td>{{ account.account_number|default:"—" }}</td>
+                      <td>{{ account.key_number|default:"—" }}</td>
+                      <td>{{ account.bank_name|default:"—" }}</td>
+                      <td>{{ account.holder|default:"—" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">Sin cuentas bancarias registradas.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header">Trazabilidad</div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-6">Creado el</dt>
+            <dd class="col-6">{{ entry.created_at|date:"Y-m-d H:i" }}</dd>
+            <dt class="col-6">Creado por</dt>
+            <dd class="col-6">{{ entry.created_by.get_username }}</dd>
+            <dt class="col-6">Actualizado el</dt>
+            <dd class="col-6">{{ entry.updated_at|date:"Y-m-d H:i" }}</dd>
+            <dt class="col-6">Actualizado por</dt>
+            <dd class="col-6">{{ entry.updated_by.get_username }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

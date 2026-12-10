@@ -916,3 +916,45 @@
 - Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T02.
 - Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
 - Verificación: `git diff --check` sin errores; `progress/current-task.json` permanece `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío; no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T03 implementada y cerrada por gate automático
+
+- Rol: Worker (`deepseek/deepseek-flash`); tarea T03 «Listado, búsqueda, filtros y detalle»; gate AUTO por verificaciones verdes; sin correcciones posteriores.
+- Entregable:
+  - Namespace `directory` con rutas `directory:list` y `directory:detail`, incluidas en `config/urls.py` bajo `directory/`.
+  - `apps/directory/selectors.py`: búsqueda general `q` sobre nombre, medio, responsable y folio con `icontains`; filtros combinables por nombre, medio, municipio exacto, responsable, tipo de medio y folio; orden por nombre y folio; paginación de 25 con `Paginator.get_page`; consulta de detalle con `select_related` y `prefetch_related` de contactos y cuentas.
+  - `apps/directory/views.py`: listado y detalle autenticados con `@login_required` y `@require_GET`, permiso de servidor `directory.view_directoryentry`, denegaciones 403 auditadas como `FAILURE`, 404 auditado para registros inexistentes y exactamente un evento `VIEW_DIRECTORY` por consulta (sin bucles).
+  - `templates/directory/list.html`: búsqueda y filtros, tabla responsiva, paginación que conserva los filtros mediante `query_string` calculado sin `page`.
+  - `templates/directory/detail.html`: datos generales, ubicación, contactos, cuentas bancarias y trazabilidad.
+  - `templates/base.html`: enlace «Directorio» condicionado por `perms.directory.view_directoryentry`.
+- Pruebas añadidas: `tests/directory/test_views_access.py` (10 pruebas) y `tests/directory/test_search_filters.py` (6 pruebas). Cubren anónimos, matriz Administrador/Editor/Visor, usuario sin rol, 404 auditado, eventos únicos, contenidos sensibles solo en el detalle, visibilidad del enlace, búsqueda general sin distinguir mayúsculas, filtros combinables, municipio inválido ignorado, paginación de 25, conservación de filtros y orden estable.
+- Context7: documentación Django 5.2 servida por `/websites/djangoproject_en`: `Paginator`/`get_page` y paginación en vistas; `Q` objects y `icontains` para filtros combinados. La consulta del tag `querystring` devolvió documentación 6.1, por lo que no se dependió de ese tag y el querystring se construyó en la vista.
+- Archivos modificados, todos dentro de `allowed_files`: `apps/directory/selectors.py`, `apps/directory/views.py`, `apps/directory/urls.py`, `config/urls.py`, `templates/base.html`, `templates/directory/list.html`, `templates/directory/detail.html`, `tests/directory/test_views_access.py` y `tests/directory/test_search_filters.py`; además del estado de T03 y el puntero por el harness.
+- Verificación ejecutada:
+  - `pytest tests/directory/test_views_access.py tests/directory/test_search_filters.py --no-cov` en el entorno testing: **16 pruebas aprobadas**.
+  - `make check-prod && make verify`: correcto. Production construida con `collectstatic` (7 estáticos) y solo el aviso conocido `security.W004`; Ruff lint/format sin hallazgos (116 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin pendientes; humo de seguridad 8 pruebas; **313 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sin vulnerabilidades conocidas.
+- Incidencias y autocorrección (ciclo 1): las primeras pruebas intentaron crear municipios ya cargados por el catálogo idempotente y fallaron por clave duplicada; se corrigieron usando `get_or_create` sobre los códigos INEGI existentes. Ruff format exigió la sintaxis de excepciones sin paréntesis de Python 3.14 en `selectors.py`; corregido dentro de `allowed_files`.
+- Desviaciones: ninguna funcional. No se añadieron dependencias, no se modificaron modelos, migraciones, formularios ni servicios; no se editaron `spec.md`, `plan.md`, constitución o `AGENTS.md`; no se invocaron subagentes; no se solicitaron ni registraron secretos; no se realizaron commits ni mutaciones de git.
+- Resultado: T03 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+
+## 2026-12-10 — T03 revisada y cerrada
+
+- Rol: Lead Planner; veredicto `APPROVED` emitido por la sesión independiente de Reviewer y aprobación explícita del Product Owner comunicada el 2026-12-10 («el reviewer su veredicto fue Approved, cierra la task y sincroniza»). La revisión se ejecutó fuera de esta sesión; no se invocaron subagentes ni se repitieron operaciones mutantes.
+- Veredicto registrado: `APPROVED` para T03 — la implementación cumple el entregable y los criterios aplicables, respeta `allowed_files`, no introduce regresiones ni secretos, y la puerta de calidad (`make check-prod && make verify`) está verde.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 313 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos (116 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, humo de seguridad con 8 pruebas, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): `git status --porcelain` muestra únicamente los archivos de producto de T03 (`apps/directory/selectors.py`, `apps/directory/urls.py`, `apps/directory/views.py`, `config/urls.py`, `templates/base.html`, `templates/directory/list.html`, `templates/directory/detail.html`, `tests/directory/test_views_access.py`, `tests/directory/test_search_filters.py`) dentro de `allowed_files`, más los archivos de progreso y estado; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; escaneo estático de patrones de clave/contraseña/token: las únicas coincidencias son contraseñas desechables en pruebas existentes, sin valores secretos reales.
+- Nota de proceso: el `task.md` declara para T03 `Gate: AUTO`; el cierre efectivo contó además con veredicto de Reviewer independiente y aprobación del Product Owner, lo que queda registrado como evidencia confirmatoria sin alterar el contrato de la tarea.
+- Aprobación del Product Owner: cierre de T03 aprobado expresamente el 2026-12-10.
+- Resultado: T03 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+- Alcance: no se abrió T04, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado tras el cierre de T03 de Directorio
+
+- Rol: Lead Planner; sincronización aprobada por el Product Owner el 2026-12-10 («cierra la task y sincroniza»).
+- Cambios:
+  - `AGENTS.md`: la línea de estado pasa de «T01 y T02 están `COMPLETED`; T03 está autorizada y pendiente de apertura en una sesión Worker» a «T01, T02 y T03 están `COMPLETED`; T04 está autorizada y pendiente de apertura en una sesión Worker».
+  - `spec/constitution/roadmap.md`: la fila de la fase 3 (`03-directorio`) pasa de «EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente» a «EN EJECUCIÓN — T01 a T03 completadas; T04 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: «Estado actual» pasa a declarar T01, T02 y T03 completadas y verificadas (T03 con veredicto `APPROVED` confirmatorio del Reviewer independiente y aprobación del Product Owner) y T04 (alta y edición con contactos y cuentas) autorizada y pendiente de apertura en una sesión Worker.
+- Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T03.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; `progress/current-task.json` permanece `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío; no se invocaron subagentes y no se realizaron commits ni mutaciones de git.

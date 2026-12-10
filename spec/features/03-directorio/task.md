@@ -64,9 +64,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** servicios y formularios probados sin persistencia parcial; cualquier fallo eleva a revisión humana.
 
-## - [ ] T03 — Listado, búsqueda, filtros y detalle
+## - [x] T03 — Listado, búsqueda, filtros y detalle
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — gate AUTO con veredicto `APPROVED` confirmatorio del Reviewer independiente y aprobación del Product Owner (2026-12-10); `make check-prod && make verify` verdes (313 pruebas, cobertura 96 %).
 - **Gate:** AUTO si todas las verificaciones están verdes.
 - **Dependencias:** T02 `COMPLETED`.
 - **allowed_files:**
