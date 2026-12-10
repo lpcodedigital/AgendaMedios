@@ -118,9 +118,9 @@
 - **Verify:** `make verify`.
 - **Cierre esperado:** instalación limpia reproducible y todos los controles verdes; cualquier actualización queda prohibida sin aprobación.
 
-## - [ ] T06 — Humo integral y validación de criterios
+## - [x] T06 — Humo integral y validación de criterios
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — corrección del ciclo 1 aprobada por Reviewer independiente y cierre autorizado por el Product Owner el 2026-12-10.
 - **Gate:** HUMANO — evidencia de infraestructura, persistencia y migraciones.
 - **Dependencias:** T05 `COMPLETED`.
 - **allowed_files:**

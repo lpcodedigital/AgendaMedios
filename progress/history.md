@@ -246,3 +246,55 @@
 - Resultado: T05 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
 - Alcance: no se abrió T06, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
 
+## 2026-12-09 — T06 rechazada y devuelta a corrección
+
+- Rol: Reviewer independiente; registro y reapertura operativa ejecutados por Lead Planner.
+- Veredicto: `REJECTED`, comunicado por el Product Owner el 2026-12-09.
+- Evidencia favorable comprobada por el Reviewer: `make verify` verde con Ruff lint/format, Django checks, migraciones, 87 pruebas aprobadas, cobertura 92 %, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `make check-prod` verde, conservando únicamente el aviso conocido `security.W004`; inspección estática de `scripts/smoke.sh` sin errores de sintaxis; ausencia de `apps/core/_verify_gate_tmp.py`; cambios de producto dentro de `allowed_files`.
+- F1: T06 no había sido declarada `READY_FOR_REVIEW`; el puntero conservaba `IN_PROGRESS` y el checkbox estaba marcado prematuramente.
+- F2: faltaba la entrada de cierre de implementación de T06 en este historial con entregable, comandos, resultados, archivos, desviaciones y matriz CA-01 a CA-09.
+- F3: no existía evidencia registrada de la ejecución de `make smoke`, incluida la persistencia, el aislamiento y la autoprueba de fallo/reversión de la puerta. El Reviewer no repitió operaciones mutantes, conforme al plan.
+- Corrección requerida al Worker: reanudar T06 sin reiniciarla; ejecutar el `Verify` completo `make smoke && make verify && make check-prod`; conservar sus resultados; confirmar ausencia de tabla técnica residual y de `apps/core/_verify_gate_tmp.py`; registrar la evidencia y la matriz CA-01 a CA-09; corregir la consistencia del checkbox y cerrar la implementación en `READY_FOR_REVIEW` mediante `/close-task`.
+- Estado resultante: T06 permanece `IN_PROGRESS`, con checkbox desmarcado y los mismos `allowed_files`, para una nueva sesión Worker de corrección. Este es el ciclo de corrección 1 de un máximo de 3; no se abrió T07 ni se modificó código de producto.
+- Observaciones menores del Reviewer: las pruebas añadidas en `tests/smoke/test_testing_isolation.py` son comprobaciones débiles de presencia por cadena, aunque consistentes; no constituyen por sí solas un bloqueo.
+- Alcance: no se realizaron operaciones mutantes de infraestructura ni mutaciones de git.
+
+## 2026-12-10 — T06 corregida, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO (evidencia de infraestructura, persistencia y migraciones). Ciclo de corrección 1.
+- Alcance: reanudación de T06 sin reiniciarla, dentro de los `allowed_files` autorizados (`scripts/smoke.sh`, `Makefile`, `tests/smoke/test_testing_isolation.py` y el temporal `apps/core/_verify_gate_tmp.py`). No se modificaron `spec.md`, `plan.md`, constitución, `AGENTS.md` ni secretos.
+- Cambios de producto: los ya existentes del ciclo en curso se conservan sin cambios adicionales: `scripts/smoke.sh` (humo integral), objetivo `smoke` en `Makefile`, pruebas ampliadas en `tests/smoke/test_testing_isolation.py`. No fue necesario corregir desviaciones durante este ciclo.
+- Verify ejecutado: `make smoke && make verify && make check-prod`.
+- Resultado `make smoke` (verde):
+  - Arranque de development: contenedores `db` y `web` saludables; `GET /health/` respondió `{"status": "ok"}` sin datos sensibles.
+  - Persistencia: el dato técnico insertado en `_smoke_persistence` sobrevivió a `down`/`up` de development; la tabla temporal fue eliminada de forma explícita.
+  - Aislamiento testing: project name, base y volúmenes aislados, sin puertos publicados.
+  - Producción: modelo fusionado válido, objetivo `production`, settings production y Gunicorn; sin puertos publicados ni código montado.
+  - Dependencias: importación de Django, gunicorn, openpyxl, PIL, psycopg y weasyprint; `pip check` sin roturas.
+  - Autoprueba de la puerta (CA-06): se introdujo una infracción temporal (`F401`) en `apps/core/_verify_gate_tmp.py`, `./scripts/verify.sh` falló con `F401`, el archivo se revirtió/eliminó y la comprobación posterior de Ruff quedó limpia.
+  - Limpieza del humo completada sin `down -v` ni eliminación de volúmenes.
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (42 archivos formateados); Django system checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **87 pruebas aprobadas**; cobertura **92 %**; `pip check` sin dependencias rotas; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make check-prod` (verde): modelo Compose de production válido, imagen production construida con `collectstatic`; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS, fuera del alcance de esta feature).
+- Verificación de residuos: `apps/core/_verify_gate_tmp.py` no existe; la tabla `_smoke_persistence` no existe (`to_regclass('public._smoke_persistence')` devuelve NULL); contenedores de development y testing detenidos sin eliminar volúmenes. La comprobación de la tabla arrancó únicamente el servicio `db` de development y se detuvo después sin `-v`.
+- Matriz de evidencia CA-01 a CA-09 (CA-10 queda para Reviewer/Product Owner):
+  - CA-01: `make smoke` levantó development, PostgreSQL quedó `healthy` y `/health/` devolvió el cuerpo mínimo.
+  - CA-02: el token técnico persistió tras recrear contenedores y la tabla temporal se eliminó al final.
+  - CA-03: `tests/smoke/test_testing_isolation.py` (9 pruebas) y las comprobaciones del humo confirman project name, base y volúmenes aislados sin puertos.
+  - CA-04: `make check-prod` y `tests/config/test_production.py` validan production sin desplegar y con solo el aviso conocido de HSTS.
+  - CA-05: `tests/smoke/test_dependencies.py`, importaciones críticas del humo y `pip check` verifican versiones e importaciones.
+  - CA-06: la autoprueba del humo detectó la infracción temporal `F401`, la revirtió sin residuos y `make verify` volvió a quedar verde.
+  - CA-07: la persistencia sobrevivió a `down`/`up` y el humo/pruebas confirman ausencia de `down -v` y volúmenes separados.
+  - CA-08: `.env.example` y `.gitignore` permanecen sin secretos reales; no se registraron valores sensibles en esta evidencia.
+  - CA-09: `Makefile` expone `smoke` en `.PHONY` y se ejecutaron `make smoke`, `make verify` y `make check-prod` sin comandos ocultos.
+- Estado: T06 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T06 y sus `allowed_files` con estado `READY_FOR_REVIEW`.
+- Desviaciones: ninguna fuera de alcance. Se detuvieron contenedores de testing y development sobrantes y se inspeccionó la ausencia de la tabla temporal; no se eliminaron volúmenes. No se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T06 revisada y cerrada tras corrección
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T06 tras la corrección del ciclo 1, comunicado por el Product Owner el 2026-12-10.
+- Evidencia: la revisión independiente consideró el entregable y los resultados registrados en la entrada anterior: `make smoke`, `make verify` y `make check-prod` verdes; 87 pruebas aprobadas, 92 % de cobertura y `pip-audit` sin vulnerabilidades conocidas; persistencia y aislamiento comprobados; autoprueba de la puerta revertida; matriz CA-01 a CA-09 registrada; ausencia del archivo temporal y de la tabla técnica residual.
+- Aprobación del Product Owner: cierre de T06 y su gate de infraestructura, persistencia y migraciones autorizados expresamente el 2026-12-10.
+- Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda `IDLE`, sin tarea activa y con `allowed_files` vacío.
+- Alcance: no se abrió T07, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git. La feature `01-base-proyecto` permanece pendiente de su auditoría independiente de cierre.
+
