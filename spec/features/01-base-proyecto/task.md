@@ -87,17 +87,18 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** Compose production válido, DEBUG desactivado, secretos obligatorios y checks aplicables documentados; pendientes de dominio/TLS identificados; `READY_FOR_REVIEW`.
 
-## - [ ] T04 — Estáticos locales aprobados
+## - [x] T04 — Estáticos locales aprobados
 
-- **Estado:** TODO.
-- **Gate:** AUTO si todas las verificaciones están verdes.
+- **Estado:** COMPLETED — corrección aprobada por Reviewer independiente y cierre autorizado por el Product Owner el 2026-12-09.
+- **Gate:** HUMANO — revisión independiente obligatoria antes de un nuevo cierre.
 - **Dependencias:** T03 `COMPLETED`.
 - **allowed_files:**
   - `static/vendor/**`
   - `tests/smoke/test_static_assets.py`
-- **Entregable:** Bootstrap 5.3.9 y Chart.js 4.6.3 compilados, licencias, procedencia, checksums y pruebas de integridad, sin npm, CDN ni interfaz de negocio.
-- **Verify:** `make verify`.
-- **Cierre esperado:** artefactos íntegros y pruebas verdes; si falta una fuente o checksum, registrar `ISSUE` y no cerrar.
+  - `config/settings/base.py`
+- **Entregable:** Bootstrap 5.3.9 y Chart.js 4.6.3 compilados, licencias, procedencia, checksums y pruebas de integridad, sin npm, CDN ni interfaz de negocio; exposición real de `static/` mediante staticfiles y pruebas de descubrimiento y recolección sin overrides que sustituyan la configuración del proyecto.
+- **Verify:** `make check-prod && make verify`.
+- **Cierre esperado:** artefactos íntegros, descubribles y recolectables con la configuración real; pruebas verdes y `READY_FOR_REVIEW` para una nueva sesión independiente de Reviewer.
 
 ## - [ ] T05 — Locks y puerta de calidad definitiva
 
