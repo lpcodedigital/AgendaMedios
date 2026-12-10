@@ -23,11 +23,11 @@ migrate: ## Aplica migraciones iniciales en development.
 test: ## Ejecuta la suite en el entorno testing aislado.
 	$(COMPOSE_TEST) run --rm web pytest
 
-verify: ## Valida Compose (dev/testing/production) y ejecuta la puerta en testing.
+verify: ## Valida Compose, prepara migraciones de testing y ejecuta la puerta.
 	$(COMPOSE_DEV) config >/dev/null
 	$(COMPOSE_TEST) config >/dev/null
 	$(COMPOSE_PROD) config --no-env-resolution --no-interpolate >/dev/null
-	$(COMPOSE_TEST) run --rm web ./scripts/verify.sh
+	$(COMPOSE_TEST) run --rm web sh -c "python manage.py migrate --noinput && ./scripts/verify.sh"
 
 check-prod: ## Valida production sin desplegar ni usar secretos reales.
 	./scripts/check-production.sh

@@ -1,4 +1,5 @@
-# Imagen base de AgendaMedios. El objetivo production se añade en T03.
+# Imagen base de AgendaMedios. Las dependencias se instalan desde los locks
+# generados en `requirements/`, no desde los manifiestos directos.
 FROM python:3.14.11-slim-trixie AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,7 +22,7 @@ RUN apt-get update \
 WORKDIR /app
 
 COPY requirements ./requirements
-RUN pip install --no-cache-dir -r requirements/base.txt
+RUN pip install --no-cache-dir -r requirements/base.lock
 
 RUN useradd --create-home --uid 1000 app \
     && chown -R app:app /app
@@ -33,7 +34,7 @@ USER app
 FROM base AS development
 
 USER root
-RUN pip install --no-cache-dir -r requirements/testing.txt
+RUN pip install --no-cache-dir -r requirements/testing.lock
 USER app
 
 EXPOSE 8000

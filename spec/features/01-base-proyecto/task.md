@@ -100,9 +100,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** artefactos íntegros, descubribles y recolectables con la configuración real; pruebas verdes y `READY_FOR_REVIEW` para una nueva sesión independiente de Reviewer.
 
-## - [ ] T05 — Locks y puerta de calidad definitiva
+## - [x] T05 — Locks y puerta de calidad definitiva
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** AUTO si todas las verificaciones están verdes; cualquier vulnerabilidad o cambio de versión eleva a humano.
 - **Dependencias:** T04 `COMPLETED`.
 - **allowed_files:**

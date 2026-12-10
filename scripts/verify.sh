@@ -18,10 +18,16 @@ python manage.py check
 echo "== Modelos sin migraciones =="
 python manage.py makemigrations --check --dry-run
 
+echo "== Migraciones aplicadas =="
+python manage.py migrate --check
+
 echo "== pytest =="
 pytest
 
 echo "== pip check =="
 pip check
+
+echo "== pip-audit (lock completo, sin corrección automática) =="
+pip-audit --strict --no-deps -r requirements/testing.lock
 
 echo "== Verificación completada =="
