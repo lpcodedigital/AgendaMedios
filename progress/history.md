@@ -466,3 +466,54 @@
 - Aprobación del Product Owner: cierre de T04 y su gate humano de credenciales y flujo de contraseñas aprobados expresamente el 2026-12-10.
 - Resultado: T04 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
 - Alcance: no se abrió T05, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T05 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — autorización y modelo de usuarios.
+- Alcance: administración de usuarios exclusiva de `accounts.manage_users` con listado, detalle, alta, edición de nombre/rol único, desactivación y reactivación por POST; alta con contraseña temporal mostrada una vez y cambio obligatorio; bloqueo de autodesactivación y de pérdida del último administrador activo; auditoría de éxitos y fallos sin secretos. Todos los cambios de producto quedaron dentro de `allowed_files` de T05.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron validación de `ModelForm` y unicidad, `transaction.atomic` con manejo de errores fuera del bloque revertido, y el uso de permisos/`PermissionDenied` ya validado en T03.
+- Archivos creados: `templates/accounts/user_list.html`, `templates/accounts/user_detail.html`, `templates/accounts/user_form.html`, `tests/accounts/test_user_management.py` y `tests/accounts/test_user_credentials.py`.
+- Archivos modificados: `apps/accounts/services.py` (servicios transaccionales de alta, edición, rol, desactivación y reactivación con auditoría y protecciones), `apps/accounts/forms.py` (`UserAccountForm` con nombre y rol único), `apps/accounts/views.py` (vistas de administración con permiso de servidor y auditoría; se retiró la vista provisional sin ruta de T03), `apps/accounts/urls.py` (rutas de usuarios), `templates/base.html` (enlace de Usuarios solo con permiso) y `templates/accounts/password_reset_temporary.html` (creación y restablecimiento, sin secretos en URL/sesión).
+- Entregable:
+  - Rutas `accounts:user_list`, `user_create`, `user_detail`, `user_edit`, `user_deactivate` y `user_reactivate`; las sensibles solo por POST y sin ruta de eliminación física.
+  - Permisos verificados en servidor: editor y visor reciben 403 incluso invocando rutas directamente; los intentos quedan auditados como `FAILURE`.
+  - Alta con `create_managed_user`: temporal criptográfica validada contra todos los validadores, `must_change_password=True`, rol único y `CREATE_USER` auditado.
+  - Edición con `update_managed_user`: relee la fila persistida para evitar que la mutación del formulario oculte el cambio; audita `UPDATE_USER` y `CHANGE_ROLE`.
+  - `deactivate_user` bloquea autodesactivación y pérdida del último administrador activo, incrementa `session_version` y audita; `reactivate_user` invalida sesiones previas y audita.
+  - Formularios inválidos y objetivos inexistentes generan eventos `FAILURE`; la temporal nunca se persiste en perfil, sesión, URL, logs ni auditoría.
+- Pruebas: 23 pruebas nuevas (17 de administración y 6 de credenciales) que cubren matriz de permisos, alta, duplicados, rol inválido, edición, desactivación/reactivación, sesiones, autodesactivación, último administrador y ausencia de fuga de la temporal.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (81 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **197 pruebas aprobadas**; cobertura **94 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Incidencias y autocorrección (ciclo 1): una prueba de edición detectó que `ModelForm` ya había mutado la instancia en memoria, por lo que el servicio no persistía el nuevo nombre; se corrigió releyendo la fila con `select_for_update` dentro de la transacción. Una aserción de redirección no contemplaba el parámetro `next` de `LoginRequiredMiddleware`; se ajustó a `startswith`. Ambas correcciones dentro de `allowed_files`.
+- Desviaciones: se eliminó la función provisional `views.password_change_required`, sin ruta, que T04 había dejado pendiente por restricciones de archivos. La prueba de protección del último administrador en desactivación usa un superusuario como actor para ejercitar la rama sin autodesactivación. No se amplió alcance ni se tocaron especificaciones, constitución, `AGENTS.md` o secretos; no se realizaron commits ni mutaciones de git.
+- Estado: T05 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T05 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T05 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T05, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 197 pruebas aprobadas, cobertura 94 %, Ruff lint/format sin hallazgos (81 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/{forms,services,urls,views}.py`, `templates/base.html`, `templates/accounts/{user_list,user_detail,user_form,password_reset_temporary}.html`, `tests/accounts/{test_user_management,test_user_credentials}.py`) quedan dentro de `allowed_files` de T05; `apps/accounts/password_services.py` y `tests/accounts/test_roles.py` figuran como permitidos y no requirieron cambios; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves y secretos sin coincidencias.
+- Aprobación del Product Owner: cierre de T05 y su gate humano de autorización y modelo de usuarios aprobados expresamente el 2026-12-10.
+- Resultado: T05 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T06, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en AGENTS.md
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambio: la sección «Autoridad y estado actual» de `AGENTS.md` pasa de «T01 y T02 `COMPLETED`; la siguiente tarea es T03» a «T01 a T05 `COMPLETED`; la siguiente tarea es T06, pendiente de apertura en una sesión Worker».
+- Motivo: el contrato operativo comunicaba un estado anterior al cierre de T03, T04 y T05.
+- Alcance: solo la línea de estado de `AGENTS.md`; sin cambios en reglas, roles, gates, constitución, especificaciones ni código de producto.
+- Pendiente de decisión: `spec/constitution/roadmap.md` (fila de la fase 2: «T01 y T02 completadas; T03 pendiente») y `README.md` («T01 y T02 están completadas; la siguiente tarea es T03») conservan el estado anterior y requieren aprobación del Product Owner al ser documentos de constitución y de presentación del proyecto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en roadmap y README
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambios:
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 (`02-usuarios-seguridad`) pasa de «EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente» a «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: la sección «Estado actual» pasa de «T01 ... y T02 ... completadas; la siguiente tarea es T03» a «T01 a T05 completadas ...; la siguiente tarea es T06 (consulta de auditoría y cuentas iniciales)».
+- Motivo: ambos documentos comunicaban un estado anterior al cierre aprobado de T03, T04 y T05.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.

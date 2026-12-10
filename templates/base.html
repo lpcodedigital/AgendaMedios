@@ -17,6 +17,11 @@
         <div class="d-flex align-items-center gap-3">
           {% if user.is_authenticated %}
             <span class="navbar-text text-white-50">{{ user.get_username }}</span>
+            {% if perms.accounts.manage_users %}
+              <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:user_list' %}">
+                Usuarios
+              </a>
+            {% endif %}
             <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:password_change' %}">
               Cambiar contraseña
             </a>

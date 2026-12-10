@@ -112,9 +112,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** contraseñas temporal/antigua invalidada, cambio forzado efectivo y evidencia sin valores sensibles; `READY_FOR_REVIEW`.
 
-## - [ ] T05 — Administración de usuarios y roles
+## - [x] T05 — Administración de usuarios y roles
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — autorización y modelo de usuarios.
 - **Dependencias:** T04 `COMPLETED`.
 - **allowed_files:**
