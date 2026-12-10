@@ -1,0 +1,87 @@
+# Historial de AgendaMedios
+
+## 2026-12-09 — Inicialización del harness
+
+- Rol: Lead Planner.
+- Acción: configuración local de OpenCode, agentes, skill Context7, comandos del ciclo de tareas y punteros iniciales.
+- Estado: sin feature activa; `IDLE`.
+- Alcance: no se implementó código de producto ni se modificó configuración global.
+- Verificación: pendiente de la validación inicial del harness.
+
+## 2026-12-09 — Validación del harness e investigación tecnológica
+
+- Rol: Lead Planner.
+- Verificación de entorno: las tres variables autorizadas están disponibles en una sesión `zsh`; no se consultaron sus valores.
+- Verificación de configuración: JSON válido; agentes `lead-planner`, `worker` y `reviewer` reconocidos con sus modelos y permisos; skill `context7` descubierta; MCP Context7 conectado.
+- Seguridad: no se detectaron patrones de claves literales ni interpolaciones shell en los archivos del proyecto.
+- Investigación: se utilizó Context7 y documentación oficial para Python, Django, PostgreSQL, psycopg, Docker Compose, Ruff, pytest, Pillow, exportaciones, Gunicorn, Nginx, Bootstrap y Chart.js.
+- Resultado: propuesta de versiones exactas preparada para aprobación del Product Owner; todavía no se genera la constitución ni se implementa código de producto.
+- Desviaciones: algunas investigaciones necesitaron una segunda ejecución acotada por permisos o tiempo; no produjeron cambios en el proyecto.
+
+## 2026-12-09 — Constitución aprobada
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación: el Product Owner aprobó la selección tecnológica y la elaboración de los documentos fundacionales.
+- Entregables: `spec/constitution/mission.md`, `roadmap.md` y `tech-stack.md`.
+- Actualización: `AGENTS.md` señala la constitución vigente y la feature `01-base-proyecto` como siguiente trabajo.
+- Estado: fase 0 completada; especificación de base pendiente de aprobación; sin código de producto.
+
+## 2026-12-09 — Especificación inicial y auditoría documental
+
+- Rol: Lead Planner.
+- Entregable: `spec/features/01-base-proyecto/spec.md`, con alcance, ocho requisitos, diez criterios de aceptación, riesgos, gates y evidencias de cierre.
+- Restricción verificada: no se generaron `plan.md`, `task.md` ni archivos de producto.
+- Revisión: el agente `reviewer`, invocado como subagente independiente, emitió `APPROVED` para la auditoría documental, sin hallazgos y sin modificar archivos.
+- Seguridad: búsqueda de patrones de claves e interpolaciones shell sin coincidencias en Markdown/JSON.
+- Estado: la especificación permanece `PENDIENTE DE APROBACIÓN` por el Product Owner; el puntero sigue `IDLE` y sin feature activa.
+
+## 2026-12-09 — Cambio de Reviewer y aprobación de la feature base
+
+- Rol: Product Owner.
+- Decisión: el Reviewer pasa a `deepseek/deepseek-flash`, variante `high`, conservando contexto independiente y permisos de solo lectura. Reemplaza la asignación anterior de Kimi sin modificar al Lead Planner ni al Worker.
+- Aprobación: `spec/features/01-base-proyecto/spec.md` queda aprobado.
+- Aprobación técnica: se autoriza formalizar la propuesta presentada en `plan.md` y `task.md`; la implementación de producto permanece detenida hasta la validación documental y la autorización de inicio.
+
+## 2026-12-09 — Plan y tareas de la base documentados
+
+- Rol: Lead Planner.
+- Entregables: `spec/features/01-base-proyecto/plan.md` y `task.md`; siete tareas con gates, archivos permitidos, entregables y verificaciones.
+- Configuración validada: Reviewer `deepseek/deepseek-flash`, variante `high`, con edición y escritura deshabilitadas.
+- Primera auditoría DeepSeek: `REJECTED` por una verificación de cierre que hubiera repetido operaciones mutantes; también señaló cuatro precisiones menores.
+- Corrección: T07 ahora audita la evidencia de humo sin repetirla; CA-05 contrasta con `tech-stack.md`; se aclararon entornos de verificación y el objetivo `help`.
+- Segunda auditoría DeepSeek: `APPROVED`, sin nuevos bloqueantes.
+- Estado: plan y tareas documentados y pendientes de autorización de ejecución; no se creó código de producto y el puntero permanece `IDLE`.
+
+## 2026-12-09 — Flujo de sesiones independientes aprobado
+
+- Rol: Product Owner y Lead Planner.
+- Decisión: una sesión nueva de Worker por tarea, revisión en sesión independiente de Reviewer y cierre final por Lead Planner; no se invocarán subagentes salvo solicitud expresa.
+- Configuración: Worker y Reviewer cambian a `mode: all`; Lead Planner sigue como agente primario predeterminado.
+- Harness: `/start-task` ahora reanuda tareas y distingue responsables; `/close-task` admite cierre de implementación y segundo cierre posterior a revisión; `/log-issue` deja de imponer un agente.
+- Recuperación y rechazo: se documentaron reanudación de `IN_PROGRESS`, revisión de `READY_FOR_REVIEW` y retorno a `IN_PROGRESS` para correcciones dentro del límite de tres ciclos.
+- Documentos actualizados: `AGENTS.md`, `plan.md`, `task.md` y definiciones de agentes/comandos.
+- Estado: ajustes de orquestación sin código de producto; ejecución de T01 todavía no iniciada.
+
+## 2026-12-09 — Validación del flujo de sesiones
+
+- Worker reconocido en `mode: all`, con DeepSeek y herramientas de escritura habilitadas.
+- Reviewer reconocido en `mode: all`, con DeepSeek `high` y herramientas de edición/escritura deshabilitadas.
+- `default_agent` confirmado como `lead-planner`; comandos registrados: `start-task`, `close-task` y `log-issue`.
+- Los comandos ya no imponen un agente fijo y el Lead Planner conserva la regla de no invocar subagentes sin autorización.
+- JSON válido, búsqueda de secretos sin coincidencias y ausencia confirmada de `manage.py` y `Dockerfile`.
+- Resultado: harness listo para reiniciar OpenCode y autorizar T01; no se activaron agentes de implementación o revisión.
+
+## 2026-12-09 — Autorización de ejecución de T01
+
+- Rol: Product Owner.
+- Aprobación: el Product Owner autorizó expresamente `plan.md`, `task.md` y el arranque de T01.
+- Actualización: ambos documentos quedaron `AUTORIZADO PARA EJECUCIÓN`; el roadmap señala la feature como lista y `AGENTS.md` refleja el nuevo estado.
+- Puntero: feature `01-base-proyecto`, sin tarea activa, `IDLE`, con rutas a especificación, plan y tareas, y `allowed_files` vacío hasta ejecutar `/start-task`.
+- Estado: no se ha abierto T01 ni creado código de producto; el siguiente paso ocurre en una sesión nueva de Worker después de reiniciar OpenCode.
+
+## 2026-12-09 — Archivos básicos solicitados por el Product Owner
+
+- Solicitud: incorporar `.gitignore` configurado y `README.md` básico antes de abrir T01.
+- Entregables: exclusiones para secretos, entornos, caches, datos persistentes y artefactos; README con estado, stack, estructura, OpenCode, flujo de sesiones y disponibilidad actual de comandos.
+- Planificación: `README.md` quedó incluido en `allowed_files` de T01 y en la estructura prevista del plan.
+- Estado: puntero `IDLE`; T01 continúa pendiente de apertura en una sesión Worker.

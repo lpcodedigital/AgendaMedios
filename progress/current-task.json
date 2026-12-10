@@ -1,0 +1,10 @@
+{
+  "proyecto": "AgendaMedios",
+  "feature_activa": "01-base-proyecto",
+  "tarea_activa": null,
+  "estado": "IDLE",
+  "spec": "spec/features/01-base-proyecto/spec.md",
+  "plan": "spec/features/01-base-proyecto/plan.md",
+  "task": "spec/features/01-base-proyecto/task.md",
+  "allowed_files": []
+}
