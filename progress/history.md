@@ -106,3 +106,26 @@
 - Aprobación del Product Owner: cierre de T01 aprobado expresamente el 2026-12-09.
 - Resultado: T01 marcada `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
 - Alcance: no se abrió T02, no se modificó código de producto y no se realizaron mutaciones de git.
+
+## 2026-12-09 — T02 implementada y verificada
+
+- Rol: Worker (`deepseek/deepseek-flash`).
+- Alcance: Docker Compose base con servicios `web`/`db`, healthcheck `pg_isready`, `PGDATA=/var/lib/postgresql/18/docker` y volumen en `/var/lib/postgresql`; overrides development (solo loopback `127.0.0.1:8000`) y testing (sin puertos publicados); `.env.example` sin secretos; `config/settings/testing.py` con valores desechables y base aislada; `Makefile` con help/prepare/up/down/migrate/test/verify; `scripts/verify.sh` ampliado; pruebas de testing, conexión PostgreSQL, Compose y aislamiento.
+- Archivos: `compose.yaml`, `compose.dev.yaml`, `compose.test.yaml`, `.env.example`, `Makefile`, `config/settings/testing.py`, `scripts/verify.sh`, `tests/config/test_testing.py`, `tests/smoke/test_database.py`, `tests/smoke/test_compose.py`, `tests/smoke/test_testing_isolation.py`. Todos dentro de `allowed_files`; `.env` generado localmente y excluido por `.gitignore`.
+- Context7: consultados Compose (fusión con `-f`, `name`, `depends_on.service_healthy`, `pg_isready`), PostgreSQL 18 (ruta `PGDATA` y volumen `/var/lib/postgresql`) y Django (`makemigrations --check`, base de prueba con prefijo `test_`).
+- Verify ejecutado: `make prepare && make up && make migrate && make test && make verify`.
+- Resultado: Compose válido para dev y testing; PostgreSQL `db` saludable; migraciones iniciales aplicadas en development; T02 `make test` 38 pruebas verdes (cobertura 88 %); `make verify` con Ruff lint/format, Django checks, `makemigrations --check`, pytest y `pip check` verdes; `GET /health/` respondió `{"status": "ok"}`; `make down` detuvo contenedores conservando los volúmenes.
+- Volúmenes: `agendamedios_dev_postgres`, `agendamedios_dev_media`, `agendamedios_test_postgres` y `agendamedios_test_media` separados.
+- Incidencias y corrección: dos fallos locales en el primer `make test` (fuga de `DJANGO_DEBUG` al módulo development y una aserción propia demasiado estricta en `test_compose.py`); corregidos dentro de `allowed_files` en el primer ciclo.
+- Seguridad: búsqueda de patrones de clave/privadas sin coincidencias; sin valores de secretos en los archivos creados.
+- Estado: T02 marcada `READY_FOR_REVIEW`; pendiente de sesión independiente de Reviewer y aprobación humana del gate de infraestructura/migraciones.
+- Desviaciones: ninguna fuera de alcance; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-09 — T02 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T02, comunicado por el Product Owner tras la sesión independiente de revisión.
+- Evidencia: la revisión independiente consideró el entregable y los resultados registrados en la entrada anterior: Compose development/testing válido, PostgreSQL saludable, migraciones iniciales aplicadas en development, 38 pruebas verdes con 88 % de cobertura, verificación central satisfactoria, endpoint de salud correcto y volúmenes separados conservados.
+- Aprobación del Product Owner: cierre de T02 y su gate de infraestructura/migraciones aprobados expresamente el 2026-12-09.
+- Resultado: T02 marcada `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
+- Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
