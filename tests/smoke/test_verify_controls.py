@@ -4,6 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VERIFY = ROOT / "scripts" / "verify.sh"
+SMOKE = ROOT / "scripts" / "smoke.sh"
+AUTH_SMOKE = ROOT / "tests" / "smoke" / "test_authentication.py"
 
 REQUIRED_CONTROLS = (
     "ruff check .",
@@ -11,6 +13,7 @@ REQUIRED_CONTROLS = (
     "python manage.py check",
     "python manage.py makemigrations --check --dry-run",
     "python manage.py migrate --check",
+    "pytest -q --no-cov tests/smoke/test_authentication.py",
     "pytest",
     "pip check",
     "pip-audit --strict --no-deps -r requirements/testing.lock",
@@ -19,6 +22,14 @@ REQUIRED_CONTROLS = (
 
 def _verify_content():
     return VERIFY.read_text(encoding="utf-8")
+
+
+def _smoke_content():
+    return SMOKE.read_text(encoding="utf-8")
+
+
+def _auth_smoke_content():
+    return AUTH_SMOKE.read_text(encoding="utf-8")
 
 
 def test_verify_script_fails_fast():
@@ -49,3 +60,27 @@ def test_verify_does_not_autocorrect():
 
 def test_verify_audits_the_complete_lock():
     assert "-r requirements/testing.lock" in _verify_content()
+
+
+def test_verify_runs_the_security_smoke_before_the_full_suite():
+    content = _verify_content()
+
+    assert content.index("tests/smoke/test_authentication.py") < content.index("\npytest\n")
+
+
+def test_smoke_runs_the_security_smoke_in_the_isolated_testing_stack():
+    content = _smoke_content()
+
+    assert "tests/smoke/test_authentication.py" in content
+    assert "COMPOSE_TEST" in content
+    assert "down -v" not in content
+
+
+def test_security_smoke_uses_only_disposable_credentials():
+    content = _auth_smoke_content()
+
+    assert "secrets." in content
+    assert "os.environ" not in content
+    assert "INITIAL_ADMIN_PASSWORD=" not in content
+    assert "INITIAL_EDITOR_PASSWORD=" not in content
+    assert "INITIAL_VISOR_PASSWORD=" not in content

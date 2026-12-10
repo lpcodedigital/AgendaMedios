@@ -21,6 +21,9 @@ python manage.py makemigrations --check --dry-run
 echo "== Migraciones aplicadas =="
 python manage.py migrate --check
 
+echo "== Humo de seguridad =="
+pytest -q --no-cov tests/smoke/test_authentication.py
+
 echo "== pytest =="
 pytest
 
