@@ -160,9 +160,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** auditoría consultable e inmutable, tres cuentas iniciales con roles correctos y sin cambio obligatorio; `READY_FOR_REVIEW`.
 
-## - [ ] T07 — Integración y humo de seguridad
+## - [x] T07 — Integración y humo de seguridad
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — integración, migraciones y seguridad.
 - **Dependencias:** T06 `COMPLETED`.
 - **allowed_files:**
@@ -178,7 +178,7 @@
 
 ## - [ ] T08 — Auditoría independiente de cierre
 
-- **Estado:** TODO.
+- **Estado:** IN_PROGRESS.
 - **Gate:** HUMANO — revisión y cierre de feature.
 - **Dependencias:** T07 `COMPLETED`.
 - **Responsable:** Reviewer, en contexto independiente y sin permisos de escritura.

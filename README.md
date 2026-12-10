@@ -6,7 +6,7 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 La feature `01-base-proyecto` está completada y auditada. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 a T06 están completadas (perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales). La siguiente tarea será T07 (integración y humo de seguridad), pendiente de apertura en una sesión Worker.
+La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 a T07 están completadas (perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad). T08 (auditoría independiente de cierre) está abierta y pendiente de la sesión independiente de Reviewer; la feature no quedará cerrada hasta su veredicto `APPROVED` y la aprobación del Product Owner.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -115,3 +115,5 @@ make check-prod
 ```
 
 `make help` muestra los comandos operativos. La puerta obligatoria de calidad es `scripts/verify.sh`.
+
+`make smoke` ejecuta el humo integral de la aplicación y de la configuración Docker. Incluye un humo de seguridad en el entorno testing aislado que comprueba la protección de rutas, login y logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña y consulta de auditoría. Ese humo genera credenciales desechables en tiempo de ejecución, no lee `.env` y no usa secretos reales. `make verify` ejecuta ese humo de seguridad antes de la suite completa.

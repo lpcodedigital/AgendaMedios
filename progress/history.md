@@ -560,3 +560,49 @@
 - Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T06.
 - Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
 - Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T07 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — integración, migraciones y seguridad.
+- Alcance: humo de seguridad de extremo a extremo para protección de rutas, login/logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña, restablecimiento administrativo y consulta de auditoría. Todos los cambios quedaron dentro de `allowed_files` de T07.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`) y pytest-django. Se verificaron `Client.login()`/`force_login()`, `call_command`, el `client` de pytest-django y el marcador `django_db`.
+- Archivos creados: `tests/smoke/test_authentication.py` (8 pruebas de humo).
+- Archivos modificados: `scripts/smoke.sh` (nuevo paso de humo de seguridad en el entorno testing aislado), `scripts/verify.sh` (ejecuta el humo de seguridad antes de la suite completa), `tests/smoke/test_verify_controls.py` (3 controles estructurales nuevos), `README.md` (estado de T07 y descripción del humo de seguridad) y el estado de T07 en `task.md`/`progress/current-task.json`.
+- Entregable:
+  - Superficie pública limitada a `/health/` y login; el resto de rutas protegidas redirige a login sin sesión.
+  - Login/logout con errores genéricos, versión de sesión y eventos de auditoría de éxito, fallo y cierre; cuenta inactiva rechazada sin revelar su estado.
+  - Aprovisionamiento de las tres cuentas iniciales con credenciales desechables: roles correctos, autenticación efectiva y sin cambio obligatorio; las contraseñas no aparecen en salida ni auditoría.
+  - Matriz Administrador/Editor/Visor comprobada en servidor para usuarios, alta y auditoría, con denegaciones 403 auditadas.
+  - Cambio obligatorio bloquea rutas operativas, mantiene salud/logout, permite cambiar la contraseña y deja la anterior inválida; el restablecimiento administrativo muestra la temporal una sola vez, con `no-store`, y no la persiste en auditoría, sesión ni vistas posteriores.
+  - Auditoría exclusiva de administradores, de solo lectura, sin rutas de creación/edición/eliminación y con un único evento por consulta sin bucles.
+  - El humo genera contraseñas con `secrets` en tiempo de ejecución, no lee `.env` y no depende de secretos reales.
+- Pruebas específicas: `pytest tests/smoke/test_authentication.py` con 8 pruebas verdes.
+- Verify ejecutado: `make smoke && make verify && make check-prod`.
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (89 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; humo de seguridad con 8 pruebas verdes; **228 pruebas aprobadas** en total; cobertura **95 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make smoke` (verde): salud, persistencia, aislamiento, dependencias críticas, humo de seguridad (8 pruebas) y autoprueba de la puerta correctos; limpieza sin volúmenes eliminados ni datos residuales.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Seguridad: las credenciales de las pruebas son desechables y se generan en ejecución; no se registraron contraseñas en auditoría, sesión, salida o documentación. No se realizaron commits ni mutaciones de git.
+- Desviaciones: ninguna funcional. Durante la implementación se ajustaron dos expectativas de las pruebas (conteo de eventos por actor y directivas adicionales de `Cache-Control`); no se modificó código de producto ni se requirieron ciclos de autocorrección adicionales. No se amplió alcance ni se tocaron `spec.md`, `plan.md`, constitución o `AGENTS.md`.
+- Estado: T07 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T07 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T07 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T07, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make smoke && make verify && make check-prod` verdes; humo de seguridad con 8 pruebas verdes; 228 pruebas aprobadas en total; cobertura 95 %; Ruff lint/format sin hallazgos (89 archivos); Django checks sin incidencias; `makemigrations --check` y `migrate --check` sin cambios pendientes; `pip check` correcto; `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los cambios y archivos nuevos (`README.md`, `scripts/smoke.sh`, `scripts/verify.sh`, `tests/smoke/test_verify_controls.py` y `tests/smoke/test_authentication.py`) quedan dentro de `allowed_files` de T07; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; no se modificaron especificaciones, constitución ni `AGENTS.md`.
+- Aprobación del Product Owner: cierre de T07 y su gate humano de integración, migraciones y seguridad aprobados expresamente el 2026-12-10.
+- Resultado: T07 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente: T08 — auditoría independiente de cierre permanece `TODO` y debe ser abierta por el Lead Planner para su revisión en una sesión independiente de Reviewer; la feature no queda cerrada hasta su veredicto `APPROVED` y la aprobación explícita del Product Owner.
+- Pendiente de decisión: `AGENTS.md` («la siguiente tarea es T07»), `spec/constitution/roadmap.md` y `README.md` conservan el estado anterior y requieren aprobación del Product Owner para sincronizarse con T08.
+- Alcance: no se abrió T08, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T08 abierta para auditoría independiente de cierre
+
+- Rol: Lead Planner; apertura de tarea asignada al Reviewer, aprobada por el Product Owner el 2026-12-10.
+- Acción `/start-task`: T08 pasa a `IN_PROGRESS` en `task.md` (checkbox sin marcar) y `progress/current-task.json` apunta a T08 con `responsable: Reviewer` y `allowed_files: []`.
+- Alcance de la tarea: auditoría independiente de CA-01 a CA-13, matriz de permisos, contraseñas, sesiones, auditoría, migraciones, secretos, `allowed_files` e historial; veredicto `APPROVED` o `REJECTED` sin modificar archivos ni repetir operaciones mutantes.
+- Verify previsto: `make verify && make check-prod`, más inspección estática y de la evidencia de `make smoke` ya registrada en T07.
+- Sincronización de estado aprobada por el Product Owner: `AGENTS.md`, `spec/constitution/roadmap.md` (fila de la fase 2 y registro de cambios fechado) y `README.md` pasan a reflejar T01 a T07 `COMPLETED` y T08 en curso, reemplazando el estado anterior que indicaba T07 como siguiente.
+- Próximo paso: el Product Owner abre una sesión independiente de Reviewer; el Lead Planner registrará el veredicto y ejecutará el cierre final de T08 y de la feature solo con `APPROVED` y aprobación explícita.
+- Alcance de esta actuación: solo punteros, estado de tarea y documentación de estado; no se implementó código de producto, no se invocaron subagentes, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.

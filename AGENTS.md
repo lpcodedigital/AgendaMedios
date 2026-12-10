@@ -6,7 +6,7 @@
 - `PROJECT-INITIALIZATION.md` contiene las reglas iniciales de ingeniería.
 - El alcance funcional, la asignación de agentes y el stack tecnológico fueron aprobados por el Product Owner.
 - La constitución vigente se encuentra en `spec/constitution/mission.md`, `roadmap.md` y `tech-stack.md`.
-- `01-base-proyecto` está `COMPLETED`. La feature activa es `02-usuarios-seguridad`; `spec.md`, `plan.md` y `task.md` están aprobados y autorizados. T01 a T06 están `COMPLETED`; la siguiente tarea es T07, pendiente de apertura en una sesión Worker.
+- `01-base-proyecto` está `COMPLETED`. La feature activa es `02-usuarios-seguridad`; `spec.md`, `plan.md` y `task.md` están aprobados y autorizados. T01 a T07 están `COMPLETED`; T08 (auditoría independiente de cierre) está `IN_PROGRESS`, abierta por el Lead Planner y pendiente de una sesión independiente de Reviewer.
 - No se implementará código de producto hasta que la feature activa tenga `spec.md`, `plan.md` y `task.md` autorizados según las compuertas correspondientes.
 
 Las fuentes de autoridad son:
