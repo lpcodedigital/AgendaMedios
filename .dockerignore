@@ -1,0 +1,35 @@
+# Control de versiones y harness
+.git
+.gitignore
+.opencode
+progress
+spec
+AGENTS.md
+PROJECT-INITIALIZATION.md
+
+# Entornos y secretos
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+
+# Caches y artefactos locales
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+*.log
+*.tmp
+*.bak
+
+# Datos persistentes y estáticos generados
+media
+staticfiles
+volumes
+postgres_data

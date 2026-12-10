@@ -17,9 +17,9 @@
 
 ---
 
-## - [ ] T01 — Scaffold Django e imagen inicial
+## - [x] T01 — Scaffold Django e imagen inicial
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — dependencias e imagen inicial.
 - **Dependencias:** especificación y plan autorizados.
 - **allowed_files:**
@@ -47,9 +47,9 @@
 - **Verify:** `docker build --target development -t agendamedios-base:dev . && docker run --rm agendamedios-base:dev ./scripts/verify.sh`.
 - **Cierre esperado:** imagen construida, imports críticos, Ruff, Django checks y pruebas iniciales verdes; detenerse en `READY_FOR_REVIEW` para aprobación humana.
 
-## - [ ] T02 — Development, testing y PostgreSQL
+## - [x] T02 — Development, testing y PostgreSQL
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — infraestructura y migraciones iniciales.
 - **Dependencias:** T01 `COMPLETED`.
 - **allowed_files:**
@@ -68,9 +68,9 @@
 - **Verify:** `make prepare && make up && make migrate && make test && make verify`.
 - **Cierre esperado:** development y testing operativos; migraciones iniciales aplicadas únicamente en los entornos autorizados; `READY_FOR_REVIEW`.
 
-## - [ ] T03 — Configuración production sin despliegue
+## - [x] T03 — Configuración production sin despliegue
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — configuración de producción.
 - **Dependencias:** T02 `COMPLETED`.
 - **allowed_files:**
@@ -87,21 +87,22 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** Compose production válido, DEBUG desactivado, secretos obligatorios y checks aplicables documentados; pendientes de dominio/TLS identificados; `READY_FOR_REVIEW`.
 
-## - [ ] T04 — Estáticos locales aprobados
+## - [x] T04 — Estáticos locales aprobados
 
-- **Estado:** TODO.
-- **Gate:** AUTO si todas las verificaciones están verdes.
+- **Estado:** COMPLETED — corrección aprobada por Reviewer independiente y cierre autorizado por el Product Owner el 2026-12-09.
+- **Gate:** HUMANO — revisión independiente obligatoria antes de un nuevo cierre.
 - **Dependencias:** T03 `COMPLETED`.
 - **allowed_files:**
   - `static/vendor/**`
   - `tests/smoke/test_static_assets.py`
-- **Entregable:** Bootstrap 5.3.9 y Chart.js 4.6.3 compilados, licencias, procedencia, checksums y pruebas de integridad, sin npm, CDN ni interfaz de negocio.
-- **Verify:** `make verify`.
-- **Cierre esperado:** artefactos íntegros y pruebas verdes; si falta una fuente o checksum, registrar `ISSUE` y no cerrar.
+  - `config/settings/base.py`
+- **Entregable:** Bootstrap 5.3.9 y Chart.js 4.6.3 compilados, licencias, procedencia, checksums y pruebas de integridad, sin npm, CDN ni interfaz de negocio; exposición real de `static/` mediante staticfiles y pruebas de descubrimiento y recolección sin overrides que sustituyan la configuración del proyecto.
+- **Verify:** `make check-prod && make verify`.
+- **Cierre esperado:** artefactos íntegros, descubribles y recolectables con la configuración real; pruebas verdes y `READY_FOR_REVIEW` para una nueva sesión independiente de Reviewer.
 
-## - [ ] T05 — Locks y puerta de calidad definitiva
+## - [x] T05 — Locks y puerta de calidad definitiva
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** AUTO si todas las verificaciones están verdes; cualquier vulnerabilidad o cambio de versión eleva a humano.
 - **Dependencias:** T04 `COMPLETED`.
 - **allowed_files:**
@@ -117,9 +118,9 @@
 - **Verify:** `make verify`.
 - **Cierre esperado:** instalación limpia reproducible y todos los controles verdes; cualquier actualización queda prohibida sin aprobación.
 
-## - [ ] T06 — Humo integral y validación de criterios
+## - [x] T06 — Humo integral y validación de criterios
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — corrección del ciclo 1 aprobada por Reviewer independiente y cierre autorizado por el Product Owner el 2026-12-10.
 - **Gate:** HUMANO — evidencia de infraestructura, persistencia y migraciones.
 - **Dependencias:** T05 `COMPLETED`.
 - **allowed_files:**
@@ -131,9 +132,9 @@
 - **Verify:** `make smoke && make verify && make check-prod`.
 - **Cierre esperado:** todos los resultados verdes, sin archivo temporal, dato residual, secretos ni cambios fuera de alcance; `READY_FOR_REVIEW`.
 
-## - [ ] T07 — Auditoría independiente de cierre
+## - [x] T07 — Auditoría independiente de cierre
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y cierre de la feature `01-base-proyecto` aprobados por el Product Owner el 2026-12-10.
 - **Gate:** HUMANO — revisión y cierre de feature.
 - **Dependencias:** T06 `COMPLETED`.
 - **Responsable:** Reviewer, en contexto independiente y sin permisos de escritura.

@@ -1,0 +1,23 @@
+# Entorno de development. Publica el servidor únicamente en loopback.
+name: agendamedios-dev
+
+services:
+  db:
+    env_file:
+      - .env
+
+  web:
+    env_file:
+      - .env
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+      - media_data:/data/media
+
+volumes:
+  postgres_data:
+    name: agendamedios_dev_postgres
+  media_data:
+    name: agendamedios_dev_media
