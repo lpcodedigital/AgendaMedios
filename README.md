@@ -4,9 +4,9 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 ## Estado actual
 
-La feature `01-base-proyecto` está completada y auditada. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
+Las features `01-base-proyecto` y `02-usuarios-seguridad` están completadas y auditadas. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 a T07 están completadas (perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad). T08 (auditoría independiente de cierre) está abierta y pendiente de la sesión independiente de Reviewer; la feature no quedará cerrada hasta su veredicto `APPROVED` y la aprobación del Product Owner.
+La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10. No hay feature activa ni tarea abierta; la siguiente fase (`03-directorio`) queda pendiente de aprobación del Product Owner y de su especificación, plan y tareas antes de iniciar implementación.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -14,8 +14,8 @@ La documentación funcional y técnica se encuentra en:
 - `AGENTS.md`: contrato operativo y flujo de agentes.
 - `spec/constitution/`: misión, roadmap y stack aprobados.
 - `spec/features/01-base-proyecto/`: especificación, plan y tareas de la base completada.
-- `spec/features/02-usuarios-seguridad/`: especificación, plan y tareas de la feature activa.
-- `progress/`: puntero de la tarea activa e historial de evidencias.
+- `spec/features/02-usuarios-seguridad/`: especificación, plan y tareas de la feature completada.
+- `progress/`: puntero de estado e historial de evidencias.
 
 ## Stack aprobado
 

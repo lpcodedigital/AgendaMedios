@@ -1,9 +1,9 @@
 {
   "proyecto": "AgendaMedios",
   "feature_activa": "02-usuarios-seguridad",
-  "tarea_activa": "T08",
-  "estado": "IN_PROGRESS",
-  "responsable": "Reviewer",
+  "tarea_activa": null,
+  "estado": "IDLE",
+  "responsable": null,
   "spec": "spec/features/02-usuarios-seguridad/spec.md",
   "plan": "spec/features/02-usuarios-seguridad/plan.md",
   "task": "spec/features/02-usuarios-seguridad/task.md",
