@@ -606,3 +606,31 @@
 - Sincronización de estado aprobada por el Product Owner: `AGENTS.md`, `spec/constitution/roadmap.md` (fila de la fase 2 y registro de cambios fechado) y `README.md` pasan a reflejar T01 a T07 `COMPLETED` y T08 en curso, reemplazando el estado anterior que indicaba T07 como siguiente.
 - Próximo paso: el Product Owner abre una sesión independiente de Reviewer; el Lead Planner registrará el veredicto y ejecutará el cierre final de T08 y de la feature solo con `APPROVED` y aprobación explícita.
 - Alcance de esta actuación: solo punteros, estado de tarea y documentación de estado; no se implementó código de producto, no se invocaron subagentes, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T08 revisada y cerrada
+
+- Rol: Lead Planner; cierre de T08 con el veredicto `APPROVED` del Reviewer comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión; no se invocaron subagentes.
+- Veredicto registrado: `APPROVED` para T08 (auditoría independiente de cierre de `02-usuarios-seguridad`). El informe detallado de la sesión de Reviewer no se transcribe en esta entrada; el cierre se sustenta en el veredicto comunicado y en las comprobaciones de solo lectura siguientes.
+- Aprobación del Product Owner: cierre de T08 instruido expresamente el 2026-12-10.
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes):
+  - `git status --porcelain` sin cambios pendientes; el Reviewer no dejó archivos modificados (los `allowed_files` de T08 son `[]`).
+  - `progress/current-task.json` es JSON válido y apuntaba a T08 en `IN_PROGRESS` con `responsable: Reviewer`.
+  - `git diff --check` sin errores; búsqueda estática de patrones de claves y secretos sin coincidencias.
+  - `spec.md` conserva su estado aprobado y `plan.md` su autorización; en `task.md`, T01 a T07 figuran `COMPLETED`; los criterios CA-01 a CA-13 existen en la especificación.
+  - Evidencia de verificación vigente: la registrada al cierre de T07 (`make smoke && make verify && make check-prod` verdes, 228 pruebas aprobadas, cobertura 95 %); no se reejecutaron operaciones mutantes.
+- Resultado: T08 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda sin tarea activa, en `IDLE`, con `responsable: null` y `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente de decisión: el cierre formal de la feature `02-usuarios-seguridad` y la sincronización de estado en `AGENTS.md`, `spec/constitution/roadmap.md` (fila de la fase 2 y registro de cambios fechado) y `README.md` requieren aprobación explícita del Product Owner; hasta entonces esos documentos conservan el estado anterior (T08 en curso) y la feature no se declara cerrada.
+- Alcance: no se modificó código de producto, no se abrió otra feature, no se invocaron subagentes, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Feature 02 cerrada y estado sincronizado
+
+- Rol: Lead Planner; cierre formal de la feature `02-usuarios-seguridad` y sincronización documental aprobados por el Product Owner el 2026-12-10.
+- Cierre de feature: veredicto `APPROVED` del Reviewer independiente para T08 (registrado en la entrada anterior) y aprobación explícita del Product Owner. Quedan satisfechos los criterios de cierre de la fase 2: acceso privado y permisos por rol comprobados, cuentas iniciales provisionadas sin contraseñas en el repositorio, restablecimiento temporal y cambio obligatorio verificados, y auditoría base disponible para las fases posteriores.
+- Cambios:
+  - `task.md`: la línea de estado de T08 pasa a `COMPLETED — veredicto APPROVED del Reviewer independiente y cierre de la feature 02-usuarios-seguridad aprobados por el Product Owner el 2026-12-10`.
+  - `AGENTS.md`: la sección «Autoridad y estado actual» pasa de declarar la feature `02-usuarios-seguridad` activa con T08 `IN_PROGRESS` a declarar `01-base-proyecto` y `02-usuarios-seguridad` `COMPLETED`, con la fase 2 cerrada y sin feature activa ni tarea abierta.
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 pasa de «EN EJECUCIÓN — T01 a T07 completadas; T08 (auditoría independiente de cierre) en curso» a «COMPLETADA — T01 a T08 completadas; veredicto APPROVED y aprobación del Product Owner (2026-12-10)»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: «Estado actual» pasa a reflejar las features 01 y 02 completadas y auditadas, T01 a T08 completadas, el cierre de la feature 02 con veredicto `APPROVED` y aprobación del Product Owner, la ausencia de feature activa y la fase 03 pendiente de aprobación; la lista de documentación identifica la feature 02 como completada.
+- `progress/current-task.json` permanece `IDLE`, sin tarea activa, con `responsable: null` y `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas como referencia de la última fase cerrada.
+- Verificación: `python3 -m json.tool` válido; `git diff --check` sin errores; búsqueda estática de patrones de secretos sin coincidencias; sin cambios en código de producto, dependencias ni entorno.
+- Alcance: no se abrió la fase 3, no se generó `spec.md`, `plan.md` ni `task.md` de otra feature, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
