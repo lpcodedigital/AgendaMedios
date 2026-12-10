@@ -22,6 +22,11 @@
                 Usuarios
               </a>
             {% endif %}
+            {% if perms.audit.view_audit %}
+              <a class="btn btn-outline-light btn-sm" href="{% url 'audit:event_list' %}">
+                Auditoría
+              </a>
+            {% endif %}
             <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:password_change' %}">
               Cambiar contraseña
             </a>

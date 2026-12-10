@@ -3,7 +3,7 @@ COMPOSE_DEV := docker compose -f compose.yaml -f compose.dev.yaml
 COMPOSE_TEST := docker compose -f compose.yaml -f compose.test.yaml
 COMPOSE_PROD := docker compose -f compose.yaml -f compose.prod.yaml
 
-.PHONY: help prepare up down migrate test verify check-prod smoke
+.PHONY: help prepare up down migrate provision test verify check-prod smoke
 
 help: ## Muestra los comandos disponibles.
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -19,6 +19,9 @@ down: ## Detiene development sin eliminar volúmenes.
 
 migrate: ## Aplica migraciones iniciales en development.
 	$(COMPOSE_DEV) exec web python manage.py migrate
+
+provision: ## Crea las cuentas iniciales en development sin exponer secretos.
+	$(COMPOSE_DEV) exec web python manage.py provision_initial_users
 
 test: ## Ejecuta la suite en el entorno testing aislado.
 	$(COMPOSE_TEST) run --rm web pytest

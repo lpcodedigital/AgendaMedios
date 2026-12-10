@@ -135,9 +135,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** matriz Administrador/Editor/Visor comprobada en rutas y acciones; operaciones transaccionales y protegidas; `READY_FOR_REVIEW`.
 
-## - [ ] T06 — Consulta de auditoría y cuentas iniciales
+## - [x] T06 — Consulta de auditoría y cuentas iniciales
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — credenciales, aprovisionamiento y consulta administrativa.
 - **Dependencias:** T05 `COMPLETED`.
 - **allowed_files:**

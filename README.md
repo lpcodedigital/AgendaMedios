@@ -6,7 +6,7 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 La feature `01-base-proyecto` está completada y auditada. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 a T05 están completadas (perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios); la siguiente tarea es T06 (consulta de auditoría y cuentas iniciales), pendiente de apertura en una sesión Worker.
+La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 a T06 están completadas (perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales). La siguiente tarea será T07 (integración y humo de seguridad), pendiente de apertura en una sesión Worker.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -90,6 +90,7 @@ Requiere Docker y Docker Compose. La preparación crea configuración local sin 
 make prepare
 make up
 make migrate
+make provision
 ```
 
 El endpoint técnico está disponible en `GET /health/`. Para detener los contenedores sin eliminar volúmenes:
@@ -97,6 +98,12 @@ El endpoint técnico está disponible en `GET /health/`. Para detener los conten
 ```sh
 make down
 ```
+
+## Aprovisionamiento y auditoría
+
+`make provision` crea las cuentas iniciales con `INITIAL_*_USERNAME` e `INITIAL_*_PASSWORD` definidas en `.env` (por defecto `admin`, `editor` y `visor`). Es idempotente: no sobrescribe contraseñas existentes, no imprime secretos y falla de forma explícita si una cuenta nueva carece de una contraseña válida. Requiere haber ejecutado `make up` y `make migrate`.
+
+Los administradores pueden consultar el historial de solo lectura en `/audit/`; el listado admite filtros simples y cada consulta queda auditada sin generar bucles.
 
 Verificaciones disponibles:
 

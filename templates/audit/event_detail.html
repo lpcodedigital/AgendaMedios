@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Evento de auditoría — AgendaMedios{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Evento de auditoría</h1>
+      <p class="text-muted mb-0">Registro de solo lectura.</p>
+    </div>
+    <a href="{% url 'audit:event_list' %}" class="btn btn-outline-secondary">Volver</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Fecha y hora</dt>
+        <dd class="col-sm-9">{{ event.occurred_at|localtime|date:"Y-m-d H:i:s T" }}</dd>
+
+        <dt class="col-sm-3">Actor</dt>
+        <dd class="col-sm-9">
+          {% if event.actor %}
+            {{ event.actor.get_username }}
+          {% else %}
+            <span class="text-muted">Sistema/Anónimo</span>
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-3">Módulo</dt>
+        <dd class="col-sm-9">{{ event.get_module_display }}</dd>
+
+        <dt class="col-sm-3">Acción</dt>
+        <dd class="col-sm-9">{{ event.get_action_display }}</dd>
+
+        <dt class="col-sm-3">Resultado</dt>
+        <dd class="col-sm-9">
+          {% if event.result == "SUCCESS" %}
+            <span class="badge bg-success">{{ event.get_result_display }}</span>
+          {% else %}
+            <span class="badge bg-danger">{{ event.get_result_display }}</span>
+          {% endif %}
+        </dd>
+
+        <dt class="col-sm-3">Tipo de objetivo</dt>
+        <dd class="col-sm-9">{{ event.target_type|default:"—" }}</dd>
+
+        <dt class="col-sm-3">Identificador</dt>
+        <dd class="col-sm-9">{{ event.target_id|default:"—" }}</dd>
+
+        <dt class="col-sm-3">Descripción</dt>
+        <dd class="col-sm-9">{{ event.description|default:"—" }}</dd>
+      </dl>
+    </div>
+  </div>
+{% endblock %}

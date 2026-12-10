@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Auditoría — AgendaMedios{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Auditoría</h1>
+      <p class="text-muted mb-0">Historial de solo lectura de las acciones del sistema.</p>
+    </div>
+    <a href="{% url 'accounts:home' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+  </div>
+
+  <form method="get" class="card card-body shadow-sm mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-lg-2">
+        <label for="date_from" class="form-label">Desde</label>
+        <input
+          type="date"
+          class="form-control"
+          id="date_from"
+          name="date_from"
+          value="{{ filters.date_from }}"
+        >
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="date_to" class="form-label">Hasta</label>
+        <input
+          type="date"
+          class="form-control"
+          id="date_to"
+          name="date_to"
+          value="{{ filters.date_to }}"
+        >
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="actor" class="form-label">Actor</label>
+        <input
+          type="text"
+          class="form-control"
+          id="actor"
+          name="actor"
+          value="{{ filters.actor }}"
+          placeholder="Nombre de usuario"
+        >
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="action" class="form-label">Acción</label>
+        <select class="form-select" id="action" name="action">
+          <option value="">Todas</option>
+          {% for value, label in action_choices %}
+            <option value="{{ value }}" {% if filters.action == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="module" class="form-label">Módulo</label>
+        <select class="form-select" id="module" name="module">
+          <option value="">Todos</option>
+          {% for value, label in module_choices %}
+            <option value="{{ value }}" {% if filters.module == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label for="result" class="form-label">Resultado</label>
+        <select class="form-select" id="result" name="result">
+          <option value="">Todos</option>
+          {% for value, label in result_choices %}
+            <option value="{{ value }}" {% if filters.result == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="{% url 'audit:event_list' %}" class="btn btn-outline-secondary">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Fecha y hora</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Módulo</th>
+            <th scope="col">Acción</th>
+            <th scope="col">Resultado</th>
+            <th scope="col">Objetivo</th>
+            <th scope="col" class="text-end">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+            <tr>
+              <td>{{ event.occurred_at|localtime|date:"Y-m-d H:i:s" }}</td>
+              <td>
+                {% if event.actor %}
+                  {{ event.actor.get_username }}
+                {% else %}
+                  <span class="text-muted">Sistema/Anónimo</span>
+                {% endif %}
+              </td>
+              <td>{{ event.get_module_display }}</td>
+              <td>{{ event.get_action_display }}</td>
+              <td>
+                {% if event.result == "SUCCESS" %}
+                  <span class="badge bg-success">{{ event.get_result_display }}</span>
+                {% else %}
+                  <span class="badge bg-danger">{{ event.get_result_display }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if event.target_type %}{{ event.target_type }}{% endif %}
+                {% if event.target_id %}#{{ event.target_id }}{% endif %}
+              </td>
+              <td class="text-end">
+                <a
+                  href="{% url 'audit:event_detail' event.pk %}"
+                  class="btn btn-outline-secondary btn-sm"
+                >
+                  Ver
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">
+                No hay eventos que coincidan con los filtros.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

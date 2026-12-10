@@ -8,6 +8,7 @@ from apps.core.views import health
 urlpatterns = [
     path("health/", health, name="health"),
     path("accounts/", include("apps.accounts.urls")),
+    path("audit/", include("apps.audit.urls")),
     path(
         "",
         RedirectView.as_view(pattern_name="accounts:home", permanent=False),
