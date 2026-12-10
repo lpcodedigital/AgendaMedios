@@ -881,3 +881,38 @@
 - Estado del puntero: `progress/current-task.json` permanece `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas, hasta que la sesión Worker ejecute `/start-task`.
 - Verificación: `python3 -m json.tool progress/current-task.json` válido; `git diff --check` sin errores; sin cambios en código de producto, dependencias ni entorno.
 - Alcance: no se implementó funcionalidad, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T02 implementada y cerrada por gate automático
+
+- Rol: Worker. Tarea T02 «Servicios, formularios y formsets», gate AUTO por verificaciones verdes; sin correcciones posteriores.
+- Entregable: `apps/directory/services.py` con alta y edición transaccionales, asignación de folio `DIR-{pk:06d}`, validación de actor y permisos `add`/`change`, sustitución atómica de contactos y cuentas, descarte de filas vacías y auditoría de éxito/fallo con folio como único objetivo; `apps/directory/forms.py` con `DirectoryEntryForm`, `DirectoryContactForm` (validación nativa de correo), `DirectoryBankAccountForm`, ambos formsets inline con prefijos propios y `save_entry_from_forms`.
+- Pruebas añadidas: `tests/directory/test_services.py`, `tests/directory/test_forms.py`, `tests/directory/test_formset_services.py`, `tests/directory/test_audit.py` y fixtures de rol en `tests/directory/conftest.py`.
+- Archivos modificados, todos dentro de `allowed_files`: los siete anteriores más `spec/features/03-directorio/task.md` (estado/checkbox) y `progress/current-task.json`/`progress/history.md` por el harness. No se modificaron modelos ni migraciones; no se añadieron dependencias.
+- Verificación ejecutada:
+  - `pytest tests/directory -q --no-cov` dentro del entorno testing: **69 pruebas aprobadas**.
+  - `make check-prod && make verify`: correcto. Production construida y validada con el único aviso conocido `security.W004`; Ruff lint/format sin hallazgos; Django checks sin issues; `makemigrations --check` sin cambios; `migrate --check` sin pendientes; humo de seguridad 8 pruebas; **297 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sin vulnerabilidades conocidas.
+- Evidencia funcional cubierta: alta mínima y completa, folio único e inmutable, edición sin cambiar folio ni creador, actualización de actor, contactos/correos/teléfonos y cuentas múltiples con ceros iniciales, filas vacías ignoradas, correo inválido sin persistencia parcial, denegaciones por permiso auditadas y ausencia de datos sensibles en auditoría.
+- Desviaciones: ninguna. No se invocaron subagentes; no se solicitaron ni registraron secretos; no se realizaron commits ni mutaciones de git.
+- Resultado: T02 marcada `COMPLETED` con checkbox; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+
+## 2026-12-10 — T02 revisada y cerrada
+
+- Rol: Lead Planner; veredicto `APPROVED` emitido por la sesión independiente de Reviewer y aprobación explícita del Product Owner comunicada el 2026-12-10 («la reviewer dio como veredicto approved, cierra la tarea»). La revisión se ejecutó fuera de esta sesión; no se invocaron subagentes ni se repitieron operaciones mutantes.
+- Veredicto registrado: `APPROVED` para T02 — la implementación cumple el entregable y los criterios aplicables, respeta `allowed_files`, no introduce regresiones ni secretos, y la puerta de calidad (`make check-prod && make verify`) está verde.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 297 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, humo de seguridad con 8 pruebas, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): `git status --porcelain` muestra únicamente los archivos de producto de T02 (`apps/directory/services.py`, `apps/directory/forms.py`, `tests/directory/conftest.py`, `tests/directory/test_services.py`, `tests/directory/test_forms.py`, `tests/directory/test_formset_services.py`, `tests/directory/test_audit.py`) dentro de `allowed_files`, más los archivos de progreso y estado; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; escaneo estático de patrones de clave/contraseña/token sin coincidencias de valores secretos literales.
+- Nota de proceso: el `task.md` declara para T02 `Gate: AUTO`; el cierre efectivo contó además con veredicto de Reviewer independiente y aprobación del Product Owner, lo que queda registrado como evidencia confirmatoria sin alterar el contrato de la tarea.
+- Aprobación del Product Owner: cierre de T02 aprobado expresamente el 2026-12-10.
+- Resultado: T02 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+- Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado tras el cierre de T02 de Directorio
+
+- Rol: Lead Planner; sincronización aprobada por el Product Owner el 2026-12-10 («autorizo la sincronizacion»).
+- Cambios:
+  - `AGENTS.md`: la línea de estado pasa de «T01 está `COMPLETED`; T02 está autorizada y pendiente de apertura en una sesión Worker» a «T01 y T02 están `COMPLETED`; T03 está autorizada y pendiente de apertura en una sesión Worker».
+  - `spec/constitution/roadmap.md`: la fila de la fase 3 (`03-directorio`) pasa de «EN EJECUCIÓN — T01 completada; T02 pendiente» a «EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: «Estado actual» pasa a declarar T01 y T02 completadas y verificadas (T02 con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner) y T03 (listado, búsqueda, filtros y detalle) autorizada y pendiente de apertura en una sesión Worker.
+- Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T02.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; `progress/current-task.json` permanece `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío; no se invocaron subagentes y no se realizaron commits ni mutaciones de git.

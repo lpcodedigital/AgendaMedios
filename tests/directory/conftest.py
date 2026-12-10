@@ -4,7 +4,9 @@ import itertools
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 
+from apps.accounts import roles
 from apps.directory.models import DirectoryEntry
 
 
@@ -24,6 +26,32 @@ def make_user(db):
         )
 
     return _make_user
+
+
+@pytest.fixture
+def assign_role():
+    """Asigna un rol existente a un usuario ya creado."""
+
+    def _assign_role(user, role_name):
+        user.groups.add(Group.objects.get(name=role_name))
+        return user
+
+    return _assign_role
+
+
+@pytest.fixture
+def admin_user(make_user, assign_role):
+    return assign_role(make_user(), roles.ADMINISTRADOR)
+
+
+@pytest.fixture
+def editor_user(make_user, assign_role):
+    return assign_role(make_user(), roles.EDITOR)
+
+
+@pytest.fixture
+def visor_user(make_user, assign_role):
+    return assign_role(make_user(), roles.VISOR)
 
 
 @pytest.fixture
