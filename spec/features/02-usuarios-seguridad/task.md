@@ -91,9 +91,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** autenticación privada, redirecciones, sesiones invalidadas y auditoría de acceso verdes; `READY_FOR_REVIEW`.
 
-## - [ ] T04 — Contraseñas y cambio obligatorio
+## - [x] T04 — Contraseñas y cambio obligatorio
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — credenciales y flujo de contraseñas.
 - **Dependencias:** T03 `COMPLETED`.
 - **allowed_files:**

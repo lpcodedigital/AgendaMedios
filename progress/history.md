@@ -435,3 +435,34 @@
 - Aprobación del Product Owner: cierre de T03 y su gate humano de autenticación y sesiones aprobados expresamente el 2026-12-10.
 - Resultado: T03 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
 - Alcance: no se abrió T04, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T04 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — credenciales y flujo de contraseñas.
+- Alcance: validadores nativos, cambio de contraseña propio, conservación de la sesión actual, invalidación de las demás sesiones, restablecimiento administrativo con temporal mostrada una sola vez, cambio obligatorio y pruebas de credenciales, URLs y logs sin secretos. Todos los cambios de producto quedaron dentro de `allowed_files` de T04.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron `PasswordChangeForm`, `validate_password`, `AUTH_PASSWORD_VALIDATORS`, `update_session_auth_hash` y los validadores nativos `UserAttributeSimilarityValidator`, `MinimumLengthValidator`, `CommonPasswordValidator` y `NumericPasswordValidator`.
+- Archivos creados: `apps/accounts/password_forms.py`, `apps/accounts/password_services.py`, `apps/accounts/password_views.py`, `templates/accounts/password_change.html`, `templates/accounts/password_reset_temporary.html` y `tests/accounts/test_passwords.py`.
+- Archivos modificados: `apps/accounts/urls.py` (cambio propio y restablecimiento administrativo por POST), `config/settings/base.py` (`AUTH_PASSWORD_VALIDATORS` con mínimo de 12 caracteres) y `templates/base.html` (acceso al cambio de contraseña).
+- Entregable:
+  - Cambio propio con `PasswordChangeForm`, validadores nativos, verificación de contraseña actual y `update_session_auth_hash`; la sesión actual se conserva y las demás quedan invalidadas por el cambio de hash.
+  - Servicio `reset_user_password` con generación criptográfica de 20 caracteres, validación contra todos los validadores, `set_password`, activación de `must_change_password`, auditoría sin el valor temporal y rechazo de cuentas inactivas o autorestablecimiento.
+  - Vista de restablecimiento exclusiva de `accounts.manage_users`, solo POST, con la temporal únicamente en la respuesta POST, `Cache-Control: no-store`, sin URL de retorno con el secreto, sin sesión y sin logs.
+  - Auditoría `CHANGE_PASSWORD` y `RESET_PASSWORD` con actor, objetivo y resultado; los fallos no incluyen valores de contraseña.
+  - Pantalla de cambio obligatorio coordinada con el middleware existente y mensaje explícito para el usuario.
+- Pruebas: 20 pruebas nuevas de contraseñas y restablecimiento, incluyendo validadores, sesión actual, invalidación de otras sesiones, temporal válida, una sola visualización, `no-store`, permisos, destinos inactivos/inexistentes, ausencia de secretos en auditoría, sesión y logs.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (79 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **174 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic`; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Seguridad: las pruebas usan credenciales desechables; no se registraron secretos, contraseñas temporales ni tokens. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la ruta `password-change/` ahora usa `password_views.password_change`; la función provisional `views.password_change_required` permanece en `apps/accounts/views.py` sin ruta asociada porque ese archivo no figura en `allowed_files` de T04. El autorestablecimiento se rechaza de forma explícita, en línea con RN-06. No se amplió alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T04 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T04 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T04 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T04, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 174 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos (79 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/password_forms.py`, `apps/accounts/password_services.py`, `apps/accounts/password_views.py`, `apps/accounts/urls.py`, `config/settings/base.py`, `templates/base.html`, `templates/accounts/password_change.html`, `templates/accounts/password_reset_temporary.html`, `tests/accounts/test_passwords.py`) quedan dentro de `allowed_files` de T04; `apps/accounts/middleware.py` y `tests/accounts/test_sessions.py` figuran como permitidos y no requirieron cambios; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves, contraseñas y secretos sin coincidencias.
+- Aprobación del Product Owner: cierre de T04 y su gate humano de credenciales y flujo de contraseñas aprobados expresamente el 2026-12-10.
+- Resultado: T04 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T05, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
