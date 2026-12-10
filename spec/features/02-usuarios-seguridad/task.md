@@ -39,9 +39,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** migración en base limpia, perfiles, permisos de grupo y pruebas verdes; `READY_FOR_REVIEW`.
 
-## - [ ] T02 — Base de auditoría append-only
+## - [x] T02 — Base de auditoría append-only
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — modelo de auditoría y migraciones.
 - **Dependencias:** T01 `COMPLETED`.
 - **allowed_files:**

@@ -6,7 +6,7 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 La feature `01-base-proyecto` está completada y auditada. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 está pendiente de apertura en una sesión Worker. Todavía no existe implementación de ese módulo.
+La feature activa es `02-usuarios-seguridad`; su especificación, plan y tareas están aprobados y autorizados. T01 (perfil de usuario y roles) y T02 (base de auditoría append-only) están completadas; la siguiente tarea es T03 (autenticación y sesiones), pendiente de apertura en una sesión Worker.
 
 La documentación funcional y técnica se encuentra en:
 

@@ -26,7 +26,7 @@ Una fase está lista cuando:
 |---|---|---|---|
 | 0 | Gobierno y harness | OpenCode, Context7, agentes, contrato operativo y constitución. No depende de código de producto. | **COMPLETADA** |
 | 1 | `01-base-proyecto` | Base Django/PostgreSQL, Docker Compose multientorno, configuración segura y verificación central. Depende de la fase 0. | **COMPLETADA** |
-| 2 | `02-usuarios-seguridad` | Autenticación, roles, cuentas iniciales, usuarios, restablecimientos y base de auditoría. Depende de la base verificada. | **LISTA PARA EJECUCIÓN — T01 autorizada** |
+| 2 | `02-usuarios-seguridad` | Autenticación, roles, cuentas iniciales, usuarios, restablecimientos y base de auditoría. Depende de la base verificada. | **EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente** |
 | 3 | `03-directorio` | Gestión, búsqueda y consulta del Directorio. Depende de usuarios, permisos y auditoría. | PENDIENTE |
 | 4 | `04-pagos` | Pagos, periodos, evidencias, carga móvil y advertencias. Depende del Directorio. | PENDIENTE |
 | 5 | `05-reportes-dashboard` | Reportes filtrados, Excel/PDF e indicadores por periodo. Depende de Directorio y Pagos. | PENDIENTE |

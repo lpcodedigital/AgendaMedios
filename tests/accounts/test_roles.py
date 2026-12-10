@@ -23,7 +23,7 @@ def test_administrator_permissions_are_exact():
 
     permissions = set(administrator.permissions.values_list("content_type__app_label", "codename"))
 
-    assert permissions == {("accounts", "manage_users")}
+    assert permissions == {("accounts", "manage_users"), ("audit", "view_audit")}
 
 
 @pytest.mark.django_db
@@ -38,7 +38,7 @@ def test_sync_is_idempotent():
     roles.sync_role_groups()
 
     assert Group.objects.filter(name__in=roles.ROLE_NAMES).count() == 3
-    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 1
+    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 2
 
 
 @pytest.mark.django_db
@@ -61,15 +61,17 @@ def test_role_permissions_are_inherited_by_group_members(make_user):
     user.groups.add(Group.objects.get(name=roles.ADMINISTRADOR))
 
     assert user.has_perm("accounts.manage_users")
+    assert user.has_perm("audit.view_audit")
 
 
 @pytest.mark.django_db
-def test_editor_and_visor_do_not_inherit_manage_users(make_user):
+def test_editor_and_visor_do_not_inherit_administrative_permissions(make_user):
     for role_name in (roles.EDITOR, roles.VISOR):
         user = make_user()
         user.groups.add(Group.objects.get(name=role_name))
 
         assert not user.has_perm("accounts.manage_users")
+        assert not user.has_perm("audit.view_audit")
 
 
 @pytest.mark.django_db
