@@ -92,3 +92,26 @@ def test_client_failed_login_records_failure(client):
     assert event.action == AuditEvent.Action.LOGIN
     assert event.result == AuditEvent.Result.FAILURE
     assert event.actor is None
+
+
+def test_login_signal_without_session_still_records_an_event(make_user):
+    user = make_user()
+    request = RequestFactory().post("/accounts/login/")
+
+    user_logged_in.send(sender=user.__class__, request=request, user=user)
+
+    event = AuditEvent.objects.get()
+    assert event.action == AuditEvent.Action.LOGIN
+    assert event.result == AuditEvent.Result.SUCCESS
+    assert event.actor == user
+
+
+def test_logout_view_records_the_authenticated_actor(client, make_user):
+    user = make_user()
+
+    assert client.login(username=user.username, password="Clave-segura-2026")
+    assert client.post("/accounts/logout/").status_code == 302
+
+    event = AuditEvent.objects.get(action=AuditEvent.Action.LOGOUT)
+    assert event.actor == user
+    assert event.result == AuditEvent.Result.SUCCESS
