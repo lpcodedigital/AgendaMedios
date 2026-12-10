@@ -85,3 +85,24 @@
 - Entregables: exclusiones para secretos, entornos, caches, datos persistentes y artefactos; README con estado, stack, estructura, OpenCode, flujo de sesiones y disponibilidad actual de comandos.
 - Planificación: `README.md` quedó incluido en `allowed_files` de T01 y en la estructura prevista del plan.
 - Estado: puntero `IDLE`; T01 continúa pendiente de apertura en una sesión Worker.
+
+## 2026-12-09 — T01 implementada y verificada
+
+- Rol: Worker (`deepseek/deepseek-flash`).
+- Alcance: scaffold Django mínimo, settings base/development, endpoint `GET /health/`, aplicación técnica `apps.core`, manifiestos directos, Dockerfile development, `pyproject.toml`, pruebas y `scripts/verify.sh`.
+- Archivos: `manage.py`, `config/` (settings base/development, urls, wsgi, asgi), `apps/core/`, `requirements/base.txt`, `requirements/testing.txt`, `Dockerfile`, `.dockerignore`, `README.md`, `pyproject.toml`, `tests/core/test_health.py`, `tests/config/test_development.py`, `tests/smoke/test_dependencies.py` y `scripts/verify.sh`. Todos dentro de `allowed_files`.
+- Context7: consultadas las versiones vigentes para Django 5.2 (settings, PostgreSQL, `require_GET`), pytest-django 4.14 y Ruff 0.17.3 (la versión indexada más cercana a 0.17.6).
+- Verify ejecutado: `docker build --target development -t agendamedios-base:dev .` y `docker run --rm agendamedios-base:dev ./scripts/verify.sh`.
+- Resultado: imagen construida según `python:3.14.11-slim-trixie`; Ruff lint y format sin hallazgos; Django checks sin incidencias; 20 pruebas verdes (configuración, salud e importación/versiones de dependencias); cobertura 87 %.
+- Sin base de datos: la puerta de T01 no inicia PostgreSQL ni crea base de pruebas.
+- Estado: T01 marcada `READY_FOR_REVIEW`; pendiente de revisión independiente y gate humano.
+- Desviaciones: el daemon local de Docker estaba detenido y se inició Docker Desktop para ejecutar el `Verify`; no se modificó su configuración. No se realizaron commits ni mutaciones de git.
+
+## 2026-12-09 — T01 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T01.
+- Evidencia: revisión independiente posterior al cierre de implementación; los resultados del `Verify`, la construcción de la imagen y las 20 pruebas verdes constan en la entrada anterior.
+- Aprobación del Product Owner: cierre de T01 aprobado expresamente el 2026-12-09.
+- Resultado: T01 marcada `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
+- Alcance: no se abrió T02, no se modificó código de producto y no se realizaron mutaciones de git.

@@ -17,9 +17,9 @@
 
 ---
 
-## - [ ] T01 — Scaffold Django e imagen inicial
+## - [x] T01 — Scaffold Django e imagen inicial
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — dependencias e imagen inicial.
 - **Dependencias:** especificación y plan autorizados.
 - **allowed_files:**

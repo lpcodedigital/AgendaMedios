@@ -4,7 +4,7 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 ## Estado actual
 
-La feature `01-base-proyecto` está autorizada para ejecución. La aplicación todavía no es ejecutable: el Worker creará la base Django, Docker Compose y las verificaciones en las tareas T01–T06.
+La feature `01-base-proyecto` está autorizada para ejecución. T01 (`Scaffold Django e imagen inicial`) ya incorpora el proyecto Django mínimo, el endpoint `GET /health/`, la imagen de desarrollo y una primera puerta de calidad; queda pendiente de revisión y aprobación humana. Docker Compose, PostgreSQL y la verificación completa se incorporan en T02–T06.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -29,10 +29,15 @@ Las versiones exactas y las decisiones tecnológicas están en `spec/constitutio
 
 ```text
 .opencode/          Agentes, comandos y skill Context7
+apps/core/          Aplicación técnica sin modelos (salud)
+config/             URLs, WSGI/ASGI y settings base/development
 progress/           Estado operativo e historial append-only
+requirements/       Manifiestos directos base y testing
+scripts/            Puerta de calidad
 spec/
   constitution/     Alcance, fases y stack autorizados
   features/         Especificaciones por feature
+tests/              Pruebas de configuración, salud y humo
 AGENTS.md           Reglas de trabajo
 PROJECT-INITIALIZATION.md
 README.md
@@ -72,6 +77,11 @@ No se invocan subagentes salvo solicitud expresa. No se realizan commits ni otra
 
 ## Arranque de la aplicación
 
-Todavía no están disponibles los comandos de arranque. Cuando la base esté implementada, `Makefile` incluirá los comandos de preparación, desarrollo, pruebas y verificación, y `.env.example` documentará las variables requeridas sin secretos reales.
+T01 todavía no incluye Docker Compose ni `Makefile`; esos comandos llegan en T02. La imagen de desarrollo puede construirse y verificarse localmente:
 
-La puerta obligatoria de calidad será `scripts/verify.sh`.
+```sh
+docker build --target development -t agendamedios-base:dev .
+docker run --rm agendamedios-base:dev ./scripts/verify.sh
+```
+
+La puerta obligatoria de calidad es `scripts/verify.sh`; en T01 ejecuta Ruff, comprobaciones de Django y las pruebas iniciales sin PostgreSQL.
