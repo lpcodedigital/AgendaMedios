@@ -52,3 +52,30 @@ def test_compose_test_has_no_published_ports():
     assert "agendamedios-test" in content
     assert "ports:" not in content
     assert "config.settings.testing" in content
+
+
+def test_compose_prod_uses_production_target_and_gunicorn():
+    content = _read("compose.prod.yaml")
+
+    assert "agendamedios-prod" in content
+    assert "target: production" in content
+    assert "config.settings.production" in content
+    assert "gunicorn" in content
+
+
+def test_compose_prod_has_no_published_ports_or_code_mount():
+    content = _read("compose.prod.yaml")
+
+    assert "ports:" not in content
+    assert ".:/app" not in content
+    assert "env_file:" in content
+    assert "- .env.prod" in content
+
+
+def test_compose_prod_uses_isolated_volumes():
+    content = _read("compose.prod.yaml")
+
+    assert "agendamedios_prod_postgres" in content
+    assert "agendamedios_prod_media" in content
+    assert "postgres_data:/var/lib/postgresql" in content
+    assert "media_data:/data/media" in content

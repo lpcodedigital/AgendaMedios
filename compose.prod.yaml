@@ -1,0 +1,44 @@
+# Entorno de production. Sin código montado ni puertos publicados.
+# La validación se ejecuta con `make check-prod` y el archivo `.env.prod`
+# (excluido de git) debe existir únicamente en el despliegue real.
+name: agendamedios-prod
+
+services:
+  db:
+    env_file:
+      - .env.prod
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  web:
+    build:
+      context: .
+      target: production
+    env_file:
+      - .env.prod
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      MEDIA_ROOT: /data/media
+      STATIC_ROOT: /app/staticfiles
+      PYTHONDONTWRITEBYTECODE: "1"
+    command:
+      - gunicorn
+      - config.wsgi:application
+      - --bind
+      - 0.0.0.0:8000
+      - --workers
+      - "3"
+      - --access-logfile
+      - "-"
+      - --error-logfile
+      - "-"
+    volumes:
+      - media_data:/data/media
+
+volumes:
+  postgres_data:
+    name: agendamedios_prod_postgres
+  media_data:
+    name: agendamedios_prod_media

@@ -1,8 +1,9 @@
 # Comandos frecuentes de AgendaMedios.
 COMPOSE_DEV := docker compose -f compose.yaml -f compose.dev.yaml
 COMPOSE_TEST := docker compose -f compose.yaml -f compose.test.yaml
+COMPOSE_PROD := docker compose -f compose.yaml -f compose.prod.yaml
 
-.PHONY: help prepare up down migrate test verify
+.PHONY: help prepare up down migrate test verify check-prod
 
 help: ## Muestra los comandos disponibles.
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -22,7 +23,11 @@ migrate: ## Aplica migraciones iniciales en development.
 test: ## Ejecuta la suite en el entorno testing aislado.
 	$(COMPOSE_TEST) run --rm web pytest
 
-verify: ## Valida Compose y ejecuta la puerta de calidad en testing.
+verify: ## Valida Compose (dev/testing/production) y ejecuta la puerta en testing.
 	$(COMPOSE_DEV) config >/dev/null
 	$(COMPOSE_TEST) config >/dev/null
+	$(COMPOSE_PROD) config --no-env-resolution --no-interpolate >/dev/null
 	$(COMPOSE_TEST) run --rm web ./scripts/verify.sh
+
+check-prod: ## Valida production sin desplegar ni usar secretos reales.
+	./scripts/check-production.sh

@@ -39,3 +39,17 @@ USER app
 EXPOSE 8000
 
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+FROM base AS production
+
+ENV DJANGO_SETTINGS_MODULE=config.settings.production
+
+# Los estáticos se recolectan sin secretos de producción usando la
+# configuración de development solo durante la construcción.
+RUN DJANGO_SETTINGS_MODULE=config.settings.development \
+    STATIC_ROOT=/app/staticfiles \
+    python manage.py collectstatic --noinput
+
+EXPOSE 8000
+
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]
