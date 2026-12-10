@@ -3,7 +3,7 @@ COMPOSE_DEV := docker compose -f compose.yaml -f compose.dev.yaml
 COMPOSE_TEST := docker compose -f compose.yaml -f compose.test.yaml
 COMPOSE_PROD := docker compose -f compose.yaml -f compose.prod.yaml
 
-.PHONY: help prepare up down migrate test verify check-prod
+.PHONY: help prepare up down migrate test verify check-prod smoke
 
 help: ## Muestra los comandos disponibles.
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -31,3 +31,6 @@ verify: ## Valida Compose, prepara migraciones de testing y ejecuta la puerta.
 
 check-prod: ## Valida production sin desplegar ni usar secretos reales.
 	./scripts/check-production.sh
+
+smoke: prepare ## Ejecuta el humo integral (salud, persistencia, aislamiento, production y dependencias).
+	./scripts/smoke.sh

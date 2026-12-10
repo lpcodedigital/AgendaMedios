@@ -1,5 +1,6 @@
 """Aislamiento del entorno testing respecto de development."""
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,3 +37,35 @@ def test_testing_uses_testing_settings_and_secret():
 
     assert "config.settings.testing" in content
     assert "insecure-development" not in content
+
+
+def test_testing_database_is_isolated_from_development():
+    test = _read("compose.test.yaml")
+    dev = _read("compose.dev.yaml")
+
+    assert "POSTGRES_DB: agendamedios_test" in test
+    assert "agendamedios_test_media" in test
+    assert "agendamedios_test_media" not in dev
+
+
+def test_makefile_exposes_smoke_target():
+    makefile = _read("Makefile")
+    phony = re.search(r"^\.PHONY:.*$", makefile, re.MULTILINE)
+
+    assert re.search(r"^smoke:.*##", makefile, re.MULTILINE)
+    assert phony is not None
+    assert "smoke" in phony.group(0).split()
+
+
+def test_smoke_never_removes_volumes():
+    content = _read("scripts/smoke.sh")
+
+    assert "down -v" not in content
+    assert "down --volumes" not in content
+
+
+def test_smoke_cleans_the_temporary_gate_file():
+    content = _read("scripts/smoke.sh")
+
+    assert "apps/core/_verify_gate_tmp.py" in content
+    assert "rm -f" in content
