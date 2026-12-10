@@ -3,6 +3,7 @@
   "feature_activa": "01-base-proyecto",
   "tarea_activa": null,
   "estado": "IDLE",
+  "responsable": null,
   "spec": "spec/features/01-base-proyecto/spec.md",
   "plan": "spec/features/01-base-proyecto/plan.md",
   "task": "spec/features/01-base-proyecto/task.md",

@@ -132,9 +132,9 @@
 - **Verify:** `make smoke && make verify && make check-prod`.
 - **Cierre esperado:** todos los resultados verdes, sin archivo temporal, dato residual, secretos ni cambios fuera de alcance; `READY_FOR_REVIEW`.
 
-## - [ ] T07 — Auditoría independiente de cierre
+## - [x] T07 — Auditoría independiente de cierre
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y cierre de la feature `01-base-proyecto` aprobados por el Product Owner el 2026-12-10.
 - **Gate:** HUMANO — revisión y cierre de feature.
 - **Dependencias:** T06 `COMPLETED`.
 - **Responsable:** Reviewer, en contexto independiente y sin permisos de escritura.
