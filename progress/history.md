@@ -307,3 +307,330 @@
 - Resultado: T07 marcada `COMPLETED` con checkbox actualizado; la feature `01-base-proyecto` queda `COMPLETED`; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío.
 - Alcance: no se abrió otra tarea ni se planificó otra feature, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron mutaciones de git.
 
+## 2026-12-10 — Inicio de especificación de usuarios y seguridad
+
+- Rol: Product Owner y Lead Planner.
+- Decisión funcional: las cuentas de usuario se desactivarán y podrán reactivarse; no se eliminarán físicamente. Se conservarán sus referencias de auditoría y se invalidarán sus sesiones al desactivarlas.
+- Protecciones aprobadas para proponer en la especificación: solo administradores gestionan el estado de cuentas; se impide autodesactivación y pérdida del último administrador activo.
+- Corrección documental: `AGENTS.md`, `roadmap.md` y `README.md` ahora reflejan `01-base-proyecto` como completada y los comandos reales de la base.
+- Entregable: `spec/features/02-usuarios-seguridad/spec.md`, con ocho reglas de negocio, trece criterios de aceptación, riesgos, gates y evidencias de cierre.
+- Estado: especificación `PENDIENTE DE APROBACIÓN`; no se generaron `plan.md`, `task.md` ni código de producto; el puntero permanece `IDLE` en la feature anterior hasta autorizar la nueva planificación.
+
+## 2026-12-10 — Plan y tareas de usuarios y seguridad documentados
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación: el Product Owner aprobó `spec/features/02-usuarios-seguridad/spec.md`.
+- Investigación: Context7 `/websites/djangoproject_en` sirvió documentación Django 5.2 estable al no existir índice específico de 5.2.20. Se verificaron autorización, grupos/permisos, formularios y hashing de contraseñas, señales de autenticación, sesiones, middleware y `post_migrate`; se contrastó con documentación oficial.
+- Entregables: `plan.md` con perfil, roles, sesiones, contraseñas, auditoría, rutas, pruebas y trazabilidad; `task.md` con ocho tareas, gates y `allowed_files`.
+- Decisión técnica propuesta sujeta a la autorización del plan: las cuentas creadas por administradores reciben contraseña temporal mostrada una vez y cambio obligatorio.
+- Actualización: `AGENTS.md`, roadmap, README y puntero apuntan a `02-usuarios-seguridad`; el puntero queda `IDLE`, sin tarea ni archivos permitidos.
+- Estado: plan y tareas `PENDIENTES DE AUTORIZACIÓN`; no se creó código de producto ni se ejecutaron migraciones.
+
+## 2026-12-10 — Validación documental de usuarios y seguridad
+
+- La carpeta de la feature contiene únicamente `spec.md`, `plan.md` y `task.md`.
+- `task.md` contiene ocho tareas `TODO`, con dependencias, gates, `allowed_files`, entregables y verificaciones.
+- Se ordenaron contraseñas antes de administración de usuarios para garantizar que toda cuenta creada con cambio obligatorio disponga de su ruta.
+- Se actualizaron estados en `AGENTS.md`, roadmap, README y puntero; la feature activa es `02-usuarios-seguridad` en `IDLE`.
+- Validaciones estáticas: JSON válido, `git diff --check` sin errores y búsqueda de secretos sin coincidencias.
+- Sin cambios en código de producto ni ejecución de pruebas runtime, ya que esta actuación fue exclusivamente documental.
+
+## 2026-12-10 — Autorización de plan y tareas de usuarios y seguridad
+
+- Rol: Product Owner.
+- Aprobación: `plan.md` y `task.md` de `02-usuarios-seguridad` autorizados para ejecución; T01 queda lista para apertura en una sesión Worker.
+- Estado del puntero: feature `02-usuarios-seguridad`, sin tarea activa, `IDLE`, rutas de spec/plan/task y `allowed_files` vacío.
+- Alcance: no se abrió T01 ni se creó código de producto; esta actuación solo actualizó estado documental y bitácora.
+
+
+## 2026-12-10 — T01 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — modelo de usuarios, roles y migraciones.
+- Alcance: aplicación `accounts` con `UserProfile`, permiso `accounts.manage_users`, grupos Administrador/Editor/Visor y sincronización idempotente de permisos mediante `post_migrate`. Todos los cambios de producto quedaron dentro de `allowed_files` de T01.
+- Archivos modificados/creados: `apps/accounts/__init__.py`, `apps/accounts/apps.py`, `apps/accounts/models.py`, `apps/accounts/roles.py`, `apps/accounts/migrations/__init__.py`, `apps/accounts/migrations/0001_initial.py`, `config/settings/base.py` (registro de `apps.accounts`), `tests/accounts/__init__.py`, `tests/accounts/conftest.py`, `tests/accounts/test_models.py` y `tests/accounts/test_roles.py`.
+- Context7: documentación Django 5.2 servida por `/websites/djangoproject_en` (Django 5.2.20): `post_migrate` y conexión desde `AppConfig.ready()`, `Meta.permissions`, `Group.permissions.set()`, uso de `AUTH_USER_MODEL` en `OneToOneField`/`ForeignKey` y ejecución de `makemigrations`.
+- Entregable:
+  - `UserProfile` uno-a-uno con el usuario (`related_name="profile"`), con `must_change_password`, `session_version` positivo, `created_at`/`updated_at`, actores `created_by`/`updated_by` y datos de desactivación; permisos `Meta` con `manage_users`.
+  - Creación automática del perfil al crear un usuario mediante `post_save`, para mantener la invariante de un perfil por usuario.
+  - `roles.py` con nombres centralizados, mapa exacto de permisos, `sync_role_groups` idempotente conectado a `post_migrate`, y `get_user_role`/`set_user_role` que garantizan un único rol y sustituyen el anterior.
+  - Migración `accounts.0001_initial` generada con `manage.py makemigrations accounts` y aplicada correctamente en la base de testing.
+- Pruebas específicas: `tests/accounts` con 19 pruebas verdes (7 de modelo y 12 de roles).
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida; `collectstatic` copió 7 estáticos; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (55 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **106 pruebas aprobadas**; cobertura **94 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan contraseñas desechables; no se registraron secretos ni valores sensibles. No se realizaron commits ni mutaciones de git.
+- Incidencias: ninguna. Ruff reformateó tres archivos escritos (incluida la migración generada) dentro de `allowed_files`; no requirió ciclos de autocorrección.
+- Desviaciones: el receptor `post_save` de creación de perfil se ubicó en `models.py` porque `apps/accounts/signals.py` no figura en `allowed_files` de T01. Se añadieron los helpers `get_user_role`/`set_user_role` en `roles.py` para centralizar la invariante de rol único.
+- Estado: T01 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T01 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T01 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T01, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 106 pruebas aprobadas, cobertura 94 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; migración `accounts.0001` aplicada en base de testing; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos modificados y nuevos (`apps/accounts/**`, `tests/accounts/**`, `config/settings/base.py`) quedan dentro de `allowed_files` de T01; `git diff --check` sin errores; búsqueda de patrones de claves o secretos en Python sin coincidencias.
+- Aprobación del Product Owner: cierre de T01 y su gate humano de modelo de usuarios, roles y migraciones aprobados expresamente el 2026-12-10.
+- Resultado: T01 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T02, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T02 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — modelo de auditoría y migraciones.
+- Alcance: implementación de `apps.audit` con `AuditEvent` append-only, permiso `audit.view_audit`, servicio central `record_event` sin secretos, señales de autenticación y pruebas. Todos los cambios de producto quedaron dentro de `allowed_files` de T02.
+- Context7: documentación Django 5.2 servida por `/websites/djangoproject_en`. Se verificaron los argumentos de `user_logged_in`, `user_logged_out` y `user_login_failed`, el uso de `post_migrate`, `Meta.permissions`, `Meta.indexes` y las restricciones del modelo.
+- Archivos creados: `apps/audit/__init__.py`, `apps/audit/apps.py`, `apps/audit/models.py`, `apps/audit/services.py`, `apps/audit/signals.py`, `apps/audit/migrations/__init__.py`, `apps/audit/migrations/0001_initial.py`, `tests/audit/__init__.py`, `tests/audit/conftest.py`, `tests/audit/test_models.py`, `tests/audit/test_events.py` y `tests/audit/test_auth_signals.py`.
+- Archivos modificados: `apps/accounts/roles.py` (permiso `audit.view_audit` para Administrador), `config/settings/base.py` (registro de `apps.audit` antes de `apps.accounts`) y `tests/accounts/test_roles.py` (permisos exactos y herencia).
+- Entregable:
+  - `AuditEvent` con `occurred_at`, actor nullable con `PROTECT`, acción, módulo, resultado `SUCCESS`/`FAILURE`, objetivo seguro y descripción; orden descendente e índices por fecha, actor, acción y módulo; permiso `audit.view_audit`.
+  - Inmutabilidad desde la aplicación: bloqueo de actualizaciones y eliminaciones por instancia y por queryset; sin campo `updated_at`.
+  - Servicio `record_event` con valores controlados, límites de longitud, rechazo de actores no persistidos y firma que no admite credenciales, contraseñas ni tokens. Helpers `record_success` y `record_failure`.
+  - Señales de login exitoso, logout y login fallido; el fallo registra solo el nombre de usuario objetivo y nunca la contraseña. Escribir un evento no genera otro evento.
+  - Migración `audit.0001_initial` generada con `manage.py makemigrations audit` y aplicada en la base de testing.
+  - Pruebas: 41 pruebas específicas de auditoría y roles, incluyendo permisos, índices, inmutabilidad, validaciones, señales, ausencia de secretos y ausencia de bucles.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida con `collectstatic`; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (67 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **135 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Incidencia y autocorrección (ciclo 1): la primera ejecución de pruebas falló porque `sync_role_groups` se ejecutaba con `sender=accounts` antes de que `create_permissions` creara el permiso de `audit`. Se corrigió registrando `apps.audit` antes de `apps.accounts`, de modo que el permiso ya existe cuando se sincronizan los grupos; la verificación completa posterior quedó verde.
+- Seguridad: las pruebas usan contraseñas desechables; no se registraron secretos ni valores sensibles. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la inmutabilidad se refuerza también a nivel de `QuerySet`; se añadieron `record_success`/`record_failure` como atajos del servicio central. No se amplió el alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T02 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T02 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T02 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T02, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 135 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; migración `audit.0001` aplicada en base de testing; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/audit/**`, `apps/accounts/roles.py`, `config/settings/base.py`, `tests/audit/**`, `tests/accounts/test_roles.py`) quedan dentro de `allowed_files` de T02; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; sin coincidencias de secretos en la búsqueda estática sobre `apps/audit`.
+- Aprobación del Product Owner: cierre de T02 y su gate humano de modelo de auditoría y migraciones aprobados expresamente el 2026-12-10.
+- Resultado: T02 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T03 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — autenticación y sesiones.
+- Alcance: autenticación privada con login/logout, home autenticado, protección global con excepciones explícitas de salud y login, versión de sesión, expulsión de cuentas inactivas o con sesión obsoleta, coordinación de la pantalla de cambio obligatorio y mensajes genéricos de credenciales. Todos los cambios de producto quedaron dentro de `allowed_files` de T03.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron `LoginRequiredMiddleware` y `login_not_required`, `LoginView`/`LogoutView` (POST y `next` seguro), `AuthenticationForm.confirm_login_allowed` y `update_session_auth_hash`.
+- Archivos creados: `apps/accounts/forms.py`, `apps/accounts/middleware.py`, `apps/accounts/services.py`, `apps/accounts/signals.py`, `apps/accounts/views.py`, `apps/accounts/urls.py`, `templates/base.html`, `templates/accounts/login.html`, `templates/accounts/home.html`, `tests/accounts/test_auth.py` y `tests/accounts/test_sessions.py`.
+- Archivos modificados: `apps/accounts/apps.py` (conexión de señales), `apps/core/views.py` (salud con `login_not_required`), `config/settings/base.py` (middleware de protección/estado y `LOGIN_URL`/redirecciones), `config/urls.py` (namespace `accounts` y raíz), `tests/core/test_health.py` y `tests/audit/test_auth_signals.py`.
+- Entregable:
+  - `LoginForm` con un único mensaje genérico para credenciales inválidas o cuentas inactivas; `LoginView`/`LogoutView` nativos con `next` local seguro y logout únicamente por POST.
+  - `LoginRequiredMiddleware` protege por defecto; `/health/` y el login se excluyen explícitamente con `login_not_required`.
+  - `AccountStateMiddleware` descarta sesiones obsoletas, cierra sesiones de cuentas inactivas o con versión distinta y redirige a cambio de contraseña cuando `must_change_password` está activo, dejando accesibles login, logout, salud y cambio.
+  - Señal `user_logged_in` que fija `account_session_version`; servicio `invalidate_user_sessions` para futuras desactivaciones/reactivaciones.
+  - Pantalla provisional coordinada en `accounts:password_change`; T04 implementará el flujo real de contraseñas y sustituirá la vista.
+  - Templates base, login y home con Bootstrap local, CSRF, navegación por sesión y mensajes.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` conserva únicamente el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (75 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **154 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan credenciales desechables; no se registraron secretos, contraseñas ni tokens. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la pantalla de cambio obligatorio es provisional y reutiliza `templates/accounts/home.html` porque el template y el flujo definitivos pertenecen a T04; el middleware se apoya en las rutas nombradas y no en `request.resolver_match`, que no está disponible antes de resolver la vista. No se amplió alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T03 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T03 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T03 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T03, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 154 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos (75 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/{apps,forms,middleware,services,signals,views,urls}.py`, `apps/core/views.py`, `config/settings/base.py`, `config/urls.py`, `templates/base.html`, `templates/accounts/{login,home}.html`, `tests/accounts/{test_auth,test_sessions}.py`, `tests/core/test_health.py`, `tests/audit/test_auth_signals.py`) quedan dentro de `allowed_files` de T03; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves, secretos, contraseñas y tokens sin coincidencias.
+- Aprobación del Product Owner: cierre de T03 y su gate humano de autenticación y sesiones aprobados expresamente el 2026-12-10.
+- Resultado: T03 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T04, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T04 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — credenciales y flujo de contraseñas.
+- Alcance: validadores nativos, cambio de contraseña propio, conservación de la sesión actual, invalidación de las demás sesiones, restablecimiento administrativo con temporal mostrada una sola vez, cambio obligatorio y pruebas de credenciales, URLs y logs sin secretos. Todos los cambios de producto quedaron dentro de `allowed_files` de T04.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron `PasswordChangeForm`, `validate_password`, `AUTH_PASSWORD_VALIDATORS`, `update_session_auth_hash` y los validadores nativos `UserAttributeSimilarityValidator`, `MinimumLengthValidator`, `CommonPasswordValidator` y `NumericPasswordValidator`.
+- Archivos creados: `apps/accounts/password_forms.py`, `apps/accounts/password_services.py`, `apps/accounts/password_views.py`, `templates/accounts/password_change.html`, `templates/accounts/password_reset_temporary.html` y `tests/accounts/test_passwords.py`.
+- Archivos modificados: `apps/accounts/urls.py` (cambio propio y restablecimiento administrativo por POST), `config/settings/base.py` (`AUTH_PASSWORD_VALIDATORS` con mínimo de 12 caracteres) y `templates/base.html` (acceso al cambio de contraseña).
+- Entregable:
+  - Cambio propio con `PasswordChangeForm`, validadores nativos, verificación de contraseña actual y `update_session_auth_hash`; la sesión actual se conserva y las demás quedan invalidadas por el cambio de hash.
+  - Servicio `reset_user_password` con generación criptográfica de 20 caracteres, validación contra todos los validadores, `set_password`, activación de `must_change_password`, auditoría sin el valor temporal y rechazo de cuentas inactivas o autorestablecimiento.
+  - Vista de restablecimiento exclusiva de `accounts.manage_users`, solo POST, con la temporal únicamente en la respuesta POST, `Cache-Control: no-store`, sin URL de retorno con el secreto, sin sesión y sin logs.
+  - Auditoría `CHANGE_PASSWORD` y `RESET_PASSWORD` con actor, objetivo y resultado; los fallos no incluyen valores de contraseña.
+  - Pantalla de cambio obligatorio coordinada con el middleware existente y mensaje explícito para el usuario.
+- Pruebas: 20 pruebas nuevas de contraseñas y restablecimiento, incluyendo validadores, sesión actual, invalidación de otras sesiones, temporal válida, una sola visualización, `no-store`, permisos, destinos inactivos/inexistentes, ausencia de secretos en auditoría, sesión y logs.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (79 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **174 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic`; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Seguridad: las pruebas usan credenciales desechables; no se registraron secretos, contraseñas temporales ni tokens. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la ruta `password-change/` ahora usa `password_views.password_change`; la función provisional `views.password_change_required` permanece en `apps/accounts/views.py` sin ruta asociada porque ese archivo no figura en `allowed_files` de T04. El autorestablecimiento se rechaza de forma explícita, en línea con RN-06. No se amplió alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T04 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T04 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T04 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T04, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 174 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos (79 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/password_forms.py`, `apps/accounts/password_services.py`, `apps/accounts/password_views.py`, `apps/accounts/urls.py`, `config/settings/base.py`, `templates/base.html`, `templates/accounts/password_change.html`, `templates/accounts/password_reset_temporary.html`, `tests/accounts/test_passwords.py`) quedan dentro de `allowed_files` de T04; `apps/accounts/middleware.py` y `tests/accounts/test_sessions.py` figuran como permitidos y no requirieron cambios; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves, contraseñas y secretos sin coincidencias.
+- Aprobación del Product Owner: cierre de T04 y su gate humano de credenciales y flujo de contraseñas aprobados expresamente el 2026-12-10.
+- Resultado: T04 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T05, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T05 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — autorización y modelo de usuarios.
+- Alcance: administración de usuarios exclusiva de `accounts.manage_users` con listado, detalle, alta, edición de nombre/rol único, desactivación y reactivación por POST; alta con contraseña temporal mostrada una vez y cambio obligatorio; bloqueo de autodesactivación y de pérdida del último administrador activo; auditoría de éxitos y fallos sin secretos. Todos los cambios de producto quedaron dentro de `allowed_files` de T05.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron validación de `ModelForm` y unicidad, `transaction.atomic` con manejo de errores fuera del bloque revertido, y el uso de permisos/`PermissionDenied` ya validado en T03.
+- Archivos creados: `templates/accounts/user_list.html`, `templates/accounts/user_detail.html`, `templates/accounts/user_form.html`, `tests/accounts/test_user_management.py` y `tests/accounts/test_user_credentials.py`.
+- Archivos modificados: `apps/accounts/services.py` (servicios transaccionales de alta, edición, rol, desactivación y reactivación con auditoría y protecciones), `apps/accounts/forms.py` (`UserAccountForm` con nombre y rol único), `apps/accounts/views.py` (vistas de administración con permiso de servidor y auditoría; se retiró la vista provisional sin ruta de T03), `apps/accounts/urls.py` (rutas de usuarios), `templates/base.html` (enlace de Usuarios solo con permiso) y `templates/accounts/password_reset_temporary.html` (creación y restablecimiento, sin secretos en URL/sesión).
+- Entregable:
+  - Rutas `accounts:user_list`, `user_create`, `user_detail`, `user_edit`, `user_deactivate` y `user_reactivate`; las sensibles solo por POST y sin ruta de eliminación física.
+  - Permisos verificados en servidor: editor y visor reciben 403 incluso invocando rutas directamente; los intentos quedan auditados como `FAILURE`.
+  - Alta con `create_managed_user`: temporal criptográfica validada contra todos los validadores, `must_change_password=True`, rol único y `CREATE_USER` auditado.
+  - Edición con `update_managed_user`: relee la fila persistida para evitar que la mutación del formulario oculte el cambio; audita `UPDATE_USER` y `CHANGE_ROLE`.
+  - `deactivate_user` bloquea autodesactivación y pérdida del último administrador activo, incrementa `session_version` y audita; `reactivate_user` invalida sesiones previas y audita.
+  - Formularios inválidos y objetivos inexistentes generan eventos `FAILURE`; la temporal nunca se persiste en perfil, sesión, URL, logs ni auditoría.
+- Pruebas: 23 pruebas nuevas (17 de administración y 6 de credenciales) que cubren matriz de permisos, alta, duplicados, rol inválido, edición, desactivación/reactivación, sesiones, autodesactivación, último administrador y ausencia de fuga de la temporal.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (81 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **197 pruebas aprobadas**; cobertura **94 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Incidencias y autocorrección (ciclo 1): una prueba de edición detectó que `ModelForm` ya había mutado la instancia en memoria, por lo que el servicio no persistía el nuevo nombre; se corrigió releyendo la fila con `select_for_update` dentro de la transacción. Una aserción de redirección no contemplaba el parámetro `next` de `LoginRequiredMiddleware`; se ajustó a `startswith`. Ambas correcciones dentro de `allowed_files`.
+- Desviaciones: se eliminó la función provisional `views.password_change_required`, sin ruta, que T04 había dejado pendiente por restricciones de archivos. La prueba de protección del último administrador en desactivación usa un superusuario como actor para ejercitar la rama sin autodesactivación. No se amplió alcance ni se tocaron especificaciones, constitución, `AGENTS.md` o secretos; no se realizaron commits ni mutaciones de git.
+- Estado: T05 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T05 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T05 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T05, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 197 pruebas aprobadas, cobertura 94 %, Ruff lint/format sin hallazgos (81 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/{forms,services,urls,views}.py`, `templates/base.html`, `templates/accounts/{user_list,user_detail,user_form,password_reset_temporary}.html`, `tests/accounts/{test_user_management,test_user_credentials}.py`) quedan dentro de `allowed_files` de T05; `apps/accounts/password_services.py` y `tests/accounts/test_roles.py` figuran como permitidos y no requirieron cambios; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves y secretos sin coincidencias.
+- Aprobación del Product Owner: cierre de T05 y su gate humano de autorización y modelo de usuarios aprobados expresamente el 2026-12-10.
+- Resultado: T05 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T06, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en AGENTS.md
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambio: la sección «Autoridad y estado actual» de `AGENTS.md` pasa de «T01 y T02 `COMPLETED`; la siguiente tarea es T03» a «T01 a T05 `COMPLETED`; la siguiente tarea es T06, pendiente de apertura en una sesión Worker».
+- Motivo: el contrato operativo comunicaba un estado anterior al cierre de T03, T04 y T05.
+- Alcance: solo la línea de estado de `AGENTS.md`; sin cambios en reglas, roles, gates, constitución, especificaciones ni código de producto.
+- Pendiente de decisión: `spec/constitution/roadmap.md` (fila de la fase 2: «T01 y T02 completadas; T03 pendiente») y `README.md` («T01 y T02 están completadas; la siguiente tarea es T03») conservan el estado anterior y requieren aprobación del Product Owner al ser documentos de constitución y de presentación del proyecto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en roadmap y README
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambios:
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 (`02-usuarios-seguridad`) pasa de «EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente» a «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: la sección «Estado actual» pasa de «T01 ... y T02 ... completadas; la siguiente tarea es T03» a «T01 a T05 completadas ...; la siguiente tarea es T06 (consulta de auditoría y cuentas iniciales)».
+- Motivo: ambos documentos comunicaban un estado anterior al cierre aprobado de T03, T04 y T05.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T06 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — credenciales, aprovisionamiento y consulta administrativa.
+- Alcance: consulta de auditoría de solo lectura exclusiva de administradores, filtros simples, eventos de consulta sin bucles, comando inicial idempotente sin secretos y objetivo `make provision`. Todos los cambios de producto quedaron dentro de `allowed_files` de T06.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron comandos de gestión (`BaseCommand`, `handle`, `call_command`, `CommandError`), `permission_required`/`PermissionDenied` y la protección con `LoginRequiredMiddleware`.
+- Archivos creados: `apps/audit/views.py`, `apps/audit/urls.py`, `apps/accounts/management/__init__.py`, `apps/accounts/management/commands/__init__.py`, `apps/accounts/management/commands/provision_initial_users.py`, `templates/audit/event_list.html`, `templates/audit/event_detail.html`, `tests/audit/test_views.py` y `tests/accounts/test_provision.py`.
+- Archivos modificados: `apps/audit/services.py` (filtros de consulta y registro de acceso), `config/urls.py` (namespace `audit`), `templates/base.html` (enlace de Auditoría con permiso), `.env.example` (variables `INITIAL_*`), `Makefile` (objetivo `provision`) y `README.md` (estado y uso de aprovisionamiento/auditoría).
+- Entregable:
+  - Rutas `audit:event_list` y `audit:event_detail`, de solo GET y exclusivas de `audit.view_audit`; los intentos no autorizados se auditan como `FAILURE`.
+  - Listado con filtros simples por fecha, actor, acción, módulo y resultado; los valores inválidos se ignoran sin romper la vista. Cada consulta registra un único evento `VIEW_AUDIT` sin auditar la escritura ni generar bucles.
+  - Detalle de solo lectura sin rutas de edición o eliminación; un evento inexistente responde 404 y queda auditado.
+  - Comando `provision_initial_users` idempotente: crea solo cuentas faltantes, no sobrescribe contraseñas existentes, asigna rol y perfil, no exige cambio inicial y falla sin crear altas parciales cuando falta o es inválida una contraseña. No imprime contraseñas.
+  - `make provision` ejecuta el comando en development; `.env.example` solo contiene nombres y valores vacíos de ejemplo.
+- Pruebas: 20 casos de prueba nuevos (10 de vistas de auditoría y 10 de aprovisionamiento) que cubren permisos por rol, filtros, auditoría de consultas, ausencia de bucles, rutas de solo lectura, idempotencia, contraseñas, roles y configuración.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (88 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **217 pruebas aprobadas**; cobertura **95 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan contraseñas desechables; `.env.example` no contiene secretos reales; no se registraron contraseñas ni tokens en logs, auditoría o documentación. No se realizaron commits ni mutaciones de git.
+- Desviaciones: el comando no reasigna el rol de una cuenta existente con otro rol; falla de forma explícita para evitar cambios destructivos y conserva la contraseña existente. Las cuentas existentes sin rol reciben el rol esperado. No se ejecutó `make provision` sobre la base de development para no crear cuentas reales; el comando se validó con 10 pruebas aisladas. No se amplió alcance ni se tocaron `spec.md`, `plan.md`, constitución o `AGENTS.md`.
+- Estado: T06 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T06 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T06 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T06, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión; no se invocó al Reviewer como subagente ni se repitieron operaciones mutantes.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 217 pruebas aprobadas, cobertura 95 %, Ruff lint/format sin hallazgos (88 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura): los archivos nuevos y modificados de producto (`apps/audit/{views,urls}.py`, `apps/audit/services.py`, `apps/accounts/management/__init__.py`, `apps/accounts/management/commands/__init__.py`, `apps/accounts/management/commands/provision_initial_users.py`, `config/urls.py`, `templates/base.html`, `templates/audit/{event_list,event_detail}.html`, `.env.example`, `Makefile`, `README.md`, `tests/audit/test_views.py`, `tests/accounts/test_provision.py`) quedan dentro de `allowed_files` de T06; `git status` no muestra archivos de producto fuera de esa lista; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; `.env.example` solo contiene nombres de variables `INITIAL_*` con valores vacíos y comentarios sin secretos.
+- Aprobación del Product Owner: cierre de T06 y su gate humano de credenciales, aprovisionamiento y consulta administrativa aprobados expresamente el 2026-12-10.
+- Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente de decisión: `AGENTS.md` («la siguiente tarea es T06»), `spec/constitution/roadmap.md` (fase 2: «T01 a T05 completadas; T06 pendiente») y `README.md` conservan el estado anterior y requieren aprobación del Product Owner para sincronizarse con la siguiente tarea (T07).
+- Alcance: no se abrió T07, no se modificó código de producto, no se editaron especificaciones ni constitución y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Sincronización de estado en AGENTS.md, roadmap y README
+
+- Rol: Lead Planner; aprobación del Product Owner comunicada el 2026-12-10.
+- Cambios:
+  - `AGENTS.md`: la línea de estado pasa de «T01 a T05 están `COMPLETED`; la siguiente tarea es T06» a «T01 a T06 están `COMPLETED`; la siguiente tarea es T07».
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 (`02-usuarios-seguridad`) pasa de «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente» a «EN EJECUCIÓN — T01 a T06 completadas; T07 pendiente»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: la sección «Estado actual» pasa a «T01 a T06 completadas (… consulta de auditoría y cuentas iniciales)» y «la siguiente tarea será T07 (integración y humo de seguridad), pendiente de apertura en una sesión Worker».
+- Motivo: los tres documentos comunicaban un estado anterior al cierre aprobado de T06.
+- Alcance: solo texto de estado; sin cambios en alcance, orden de fases, dependencias, criterios de cierre, reglas, especificaciones ni código de producto.
+- Verificación: `git diff --check` sin errores; no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T07 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — integración, migraciones y seguridad.
+- Alcance: humo de seguridad de extremo a extremo para protección de rutas, login/logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña, restablecimiento administrativo y consulta de auditoría. Todos los cambios quedaron dentro de `allowed_files` de T07.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`) y pytest-django. Se verificaron `Client.login()`/`force_login()`, `call_command`, el `client` de pytest-django y el marcador `django_db`.
+- Archivos creados: `tests/smoke/test_authentication.py` (8 pruebas de humo).
+- Archivos modificados: `scripts/smoke.sh` (nuevo paso de humo de seguridad en el entorno testing aislado), `scripts/verify.sh` (ejecuta el humo de seguridad antes de la suite completa), `tests/smoke/test_verify_controls.py` (3 controles estructurales nuevos), `README.md` (estado de T07 y descripción del humo de seguridad) y el estado de T07 en `task.md`/`progress/current-task.json`.
+- Entregable:
+  - Superficie pública limitada a `/health/` y login; el resto de rutas protegidas redirige a login sin sesión.
+  - Login/logout con errores genéricos, versión de sesión y eventos de auditoría de éxito, fallo y cierre; cuenta inactiva rechazada sin revelar su estado.
+  - Aprovisionamiento de las tres cuentas iniciales con credenciales desechables: roles correctos, autenticación efectiva y sin cambio obligatorio; las contraseñas no aparecen en salida ni auditoría.
+  - Matriz Administrador/Editor/Visor comprobada en servidor para usuarios, alta y auditoría, con denegaciones 403 auditadas.
+  - Cambio obligatorio bloquea rutas operativas, mantiene salud/logout, permite cambiar la contraseña y deja la anterior inválida; el restablecimiento administrativo muestra la temporal una sola vez, con `no-store`, y no la persiste en auditoría, sesión ni vistas posteriores.
+  - Auditoría exclusiva de administradores, de solo lectura, sin rutas de creación/edición/eliminación y con un único evento por consulta sin bucles.
+  - El humo genera contraseñas con `secrets` en tiempo de ejecución, no lee `.env` y no depende de secretos reales.
+- Pruebas específicas: `pytest tests/smoke/test_authentication.py` con 8 pruebas verdes.
+- Verify ejecutado: `make smoke && make verify && make check-prod`.
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (89 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; humo de seguridad con 8 pruebas verdes; **228 pruebas aprobadas** en total; cobertura **95 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make smoke` (verde): salud, persistencia, aislamiento, dependencias críticas, humo de seguridad (8 pruebas) y autoprueba de la puerta correctos; limpieza sin volúmenes eliminados ni datos residuales.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Seguridad: las credenciales de las pruebas son desechables y se generan en ejecución; no se registraron contraseñas en auditoría, sesión, salida o documentación. No se realizaron commits ni mutaciones de git.
+- Desviaciones: ninguna funcional. Durante la implementación se ajustaron dos expectativas de las pruebas (conteo de eventos por actor y directivas adicionales de `Cache-Control`); no se modificó código de producto ni se requirieron ciclos de autocorrección adicionales. No se amplió alcance ni se tocaron `spec.md`, `plan.md`, constitución o `AGENTS.md`.
+- Estado: T07 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T07 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T07 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T07, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make smoke && make verify && make check-prod` verdes; humo de seguridad con 8 pruebas verdes; 228 pruebas aprobadas en total; cobertura 95 %; Ruff lint/format sin hallazgos (89 archivos); Django checks sin incidencias; `makemigrations --check` y `migrate --check` sin cambios pendientes; `pip check` correcto; `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los cambios y archivos nuevos (`README.md`, `scripts/smoke.sh`, `scripts/verify.sh`, `tests/smoke/test_verify_controls.py` y `tests/smoke/test_authentication.py`) quedan dentro de `allowed_files` de T07; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; no se modificaron especificaciones, constitución ni `AGENTS.md`.
+- Aprobación del Product Owner: cierre de T07 y su gate humano de integración, migraciones y seguridad aprobados expresamente el 2026-12-10.
+- Resultado: T07 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente: T08 — auditoría independiente de cierre permanece `TODO` y debe ser abierta por el Lead Planner para su revisión en una sesión independiente de Reviewer; la feature no queda cerrada hasta su veredicto `APPROVED` y la aprobación explícita del Product Owner.
+- Pendiente de decisión: `AGENTS.md` («la siguiente tarea es T07»), `spec/constitution/roadmap.md` y `README.md` conservan el estado anterior y requieren aprobación del Product Owner para sincronizarse con T08.
+- Alcance: no se abrió T08, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T08 abierta para auditoría independiente de cierre
+
+- Rol: Lead Planner; apertura de tarea asignada al Reviewer, aprobada por el Product Owner el 2026-12-10.
+- Acción `/start-task`: T08 pasa a `IN_PROGRESS` en `task.md` (checkbox sin marcar) y `progress/current-task.json` apunta a T08 con `responsable: Reviewer` y `allowed_files: []`.
+- Alcance de la tarea: auditoría independiente de CA-01 a CA-13, matriz de permisos, contraseñas, sesiones, auditoría, migraciones, secretos, `allowed_files` e historial; veredicto `APPROVED` o `REJECTED` sin modificar archivos ni repetir operaciones mutantes.
+- Verify previsto: `make verify && make check-prod`, más inspección estática y de la evidencia de `make smoke` ya registrada en T07.
+- Sincronización de estado aprobada por el Product Owner: `AGENTS.md`, `spec/constitution/roadmap.md` (fila de la fase 2 y registro de cambios fechado) y `README.md` pasan a reflejar T01 a T07 `COMPLETED` y T08 en curso, reemplazando el estado anterior que indicaba T07 como siguiente.
+- Próximo paso: el Product Owner abre una sesión independiente de Reviewer; el Lead Planner registrará el veredicto y ejecutará el cierre final de T08 y de la feature solo con `APPROVED` y aprobación explícita.
+- Alcance de esta actuación: solo punteros, estado de tarea y documentación de estado; no se implementó código de producto, no se invocaron subagentes, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T08 revisada y cerrada
+
+- Rol: Lead Planner; cierre de T08 con el veredicto `APPROVED` del Reviewer comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión; no se invocaron subagentes.
+- Veredicto registrado: `APPROVED` para T08 (auditoría independiente de cierre de `02-usuarios-seguridad`). El informe detallado de la sesión de Reviewer no se transcribe en esta entrada; el cierre se sustenta en el veredicto comunicado y en las comprobaciones de solo lectura siguientes.
+- Aprobación del Product Owner: cierre de T08 instruido expresamente el 2026-12-10.
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes):
+  - `git status --porcelain` sin cambios pendientes; el Reviewer no dejó archivos modificados (los `allowed_files` de T08 son `[]`).
+  - `progress/current-task.json` es JSON válido y apuntaba a T08 en `IN_PROGRESS` con `responsable: Reviewer`.
+  - `git diff --check` sin errores; búsqueda estática de patrones de claves y secretos sin coincidencias.
+  - `spec.md` conserva su estado aprobado y `plan.md` su autorización; en `task.md`, T01 a T07 figuran `COMPLETED`; los criterios CA-01 a CA-13 existen en la especificación.
+  - Evidencia de verificación vigente: la registrada al cierre de T07 (`make smoke && make verify && make check-prod` verdes, 228 pruebas aprobadas, cobertura 95 %); no se reejecutaron operaciones mutantes.
+- Resultado: T08 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda sin tarea activa, en `IDLE`, con `responsable: null` y `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Pendiente de decisión: el cierre formal de la feature `02-usuarios-seguridad` y la sincronización de estado en `AGENTS.md`, `spec/constitution/roadmap.md` (fila de la fase 2 y registro de cambios fechado) y `README.md` requieren aprobación explícita del Product Owner; hasta entonces esos documentos conservan el estado anterior (T08 en curso) y la feature no se declara cerrada.
+- Alcance: no se modificó código de producto, no se abrió otra feature, no se invocaron subagentes, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Feature 02 cerrada y estado sincronizado
+
+- Rol: Lead Planner; cierre formal de la feature `02-usuarios-seguridad` y sincronización documental aprobados por el Product Owner el 2026-12-10.
+- Cierre de feature: veredicto `APPROVED` del Reviewer independiente para T08 (registrado en la entrada anterior) y aprobación explícita del Product Owner. Quedan satisfechos los criterios de cierre de la fase 2: acceso privado y permisos por rol comprobados, cuentas iniciales provisionadas sin contraseñas en el repositorio, restablecimiento temporal y cambio obligatorio verificados, y auditoría base disponible para las fases posteriores.
+- Cambios:
+  - `task.md`: la línea de estado de T08 pasa a `COMPLETED — veredicto APPROVED del Reviewer independiente y cierre de la feature 02-usuarios-seguridad aprobados por el Product Owner el 2026-12-10`.
+  - `AGENTS.md`: la sección «Autoridad y estado actual» pasa de declarar la feature `02-usuarios-seguridad` activa con T08 `IN_PROGRESS` a declarar `01-base-proyecto` y `02-usuarios-seguridad` `COMPLETED`, con la fase 2 cerrada y sin feature activa ni tarea abierta.
+  - `spec/constitution/roadmap.md`: la fila de la fase 2 pasa de «EN EJECUCIÓN — T01 a T07 completadas; T08 (auditoría independiente de cierre) en curso» a «COMPLETADA — T01 a T08 completadas; veredicto APPROVED y aprobación del Product Owner (2026-12-10)»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: «Estado actual» pasa a reflejar las features 01 y 02 completadas y auditadas, T01 a T08 completadas, el cierre de la feature 02 con veredicto `APPROVED` y aprobación del Product Owner, la ausencia de feature activa y la fase 03 pendiente de aprobación; la lista de documentación identifica la feature 02 como completada.
+- `progress/current-task.json` permanece `IDLE`, sin tarea activa, con `responsable: null` y `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas como referencia de la última fase cerrada.
+- Verificación: `python3 -m json.tool` válido; `git diff --check` sin errores; búsqueda estática de patrones de secretos sin coincidencias; sin cambios en código de producto, dependencias ni entorno.
+- Alcance: no se abrió la fase 3, no se generó `spec.md`, `plan.md` ni `task.md` de otra feature, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.

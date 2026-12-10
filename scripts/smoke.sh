@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Humo integral de AgendaMedios (T06).
+# Humo integral de AgendaMedios (T07).
 #
-# Comprueba salud, persistencia, aislamiento, production y dependencias sin
-# eliminar volúmenes ni dejar datos residuales. La autoprueba de la puerta
-# introduce una infracción temporal en un archivo permitido, comprueba que
-# scripts/verify.sh falla y la revierte inmediatamente.
+# Comprueba salud, persistencia, aislamiento, seguridad, production y
+# dependencias sin eliminar volúmenes ni dejar datos residuales. El humo de
+# seguridad usa credenciales desechables en el entorno testing aislado. La
+# autoprueba de la puerta introduce una infracción temporal en un archivo
+# permitido, comprueba que scripts/verify.sh falla y la revierte inmediatamente.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -141,6 +142,12 @@ echo "== Dependencias críticas =="
     pip check
 '
 echo "OK: las dependencias críticas importan y pip check no reporta roturas."
+
+echo "== Humo de seguridad (autenticación, roles, cambio obligatorio y auditoría) =="
+"${COMPOSE_TEST[@]}" up -d --wait db
+"${COMPOSE_TEST[@]}" run --rm --no-deps -T web sh -c \
+    "python manage.py migrate --noinput && pytest -q --no-cov tests/smoke/test_authentication.py"
+echo "OK: el humo de seguridad usó credenciales desechables y no leyó secretos reales."
 
 echo "== Autoprueba de la puerta (CA-06) =="
 cat > "$TMP_GATE_FILE" <<'PY'

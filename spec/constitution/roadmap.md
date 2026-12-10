@@ -25,8 +25,8 @@ Una fase está lista cuando:
 | Fase | Feature | Propósito y dependencia | Estado |
 |---|---|---|---|
 | 0 | Gobierno y harness | OpenCode, Context7, agentes, contrato operativo y constitución. No depende de código de producto. | **COMPLETADA** |
-| 1 | `01-base-proyecto` | Base Django/PostgreSQL, Docker Compose multientorno, configuración segura y verificación central. Depende de la fase 0. | **LISTA PARA EJECUCIÓN — T01 autorizada** |
-| 2 | `02-usuarios-seguridad` | Autenticación, roles, cuentas iniciales, usuarios, restablecimientos y base de auditoría. Depende de la base verificada. | PENDIENTE |
+| 1 | `01-base-proyecto` | Base Django/PostgreSQL, Docker Compose multientorno, configuración segura y verificación central. Depende de la fase 0. | **COMPLETADA** |
+| 2 | `02-usuarios-seguridad` | Autenticación, roles, cuentas iniciales, usuarios, restablecimientos y base de auditoría. Depende de la base verificada. | **COMPLETADA — T01 a T08 completadas; veredicto `APPROVED` y aprobación del Product Owner (2026-12-10)** |
 | 3 | `03-directorio` | Gestión, búsqueda y consulta del Directorio. Depende de usuarios, permisos y auditoría. | PENDIENTE |
 | 4 | `04-pagos` | Pagos, periodos, evidencias, carga móvil y advertencias. Depende del Directorio. | PENDIENTE |
 | 5 | `05-reportes-dashboard` | Reportes filtrados, Excel/PDF e indicadores por periodo. Depende de Directorio y Pagos. | PENDIENTE |
@@ -90,3 +90,7 @@ No se desplegará producción hasta cerrar las fases 1–5. Los cambios posterio
 ## Registro de cambios
 
 - **2026-12-09:** documento inicial derivado del alcance y la secuencia aprobados. No reemplaza un roadmap anterior.
+- **2026-12-10:** se actualiza el estado de la fase 2 de «EN EJECUCIÓN — T01 y T02 completadas; T03 pendiente» a «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente», tras el cierre aprobado de T03, T04 y T05. Reemplaza solo el estado de la fase 2; no cambia alcance, orden ni dependencias. Aprobado por el Product Owner.
+- **2026-12-10:** se actualiza el estado de la fase 2 de «EN EJECUCIÓN — T01 a T05 completadas; T06 pendiente» a «EN EJECUCIÓN — T01 a T06 completadas; T07 pendiente», tras el cierre aprobado de T06. Reemplaza solo el estado de la fase 2; no cambia alcance, orden ni dependencias. Aprobado por el Product Owner.
+- **2026-12-10:** se actualiza el estado de la fase 2 de «EN EJECUCIÓN — T01 a T06 completadas; T07 pendiente» a «EN EJECUCIÓN — T01 a T07 completadas; T08 (auditoría independiente de cierre) en curso», tras el cierre aprobado de T07. Reemplaza solo el estado de la fase 2; no cambia alcance, orden ni dependencias. Aprobado por el Product Owner.
+- **2026-12-10:** se actualiza el estado de la fase 2 de «EN EJECUCIÓN — T01 a T07 completadas; T08 (auditoría independiente de cierre) en curso» a «COMPLETADA — T01 a T08 completadas; veredicto `APPROVED` y aprobación del Product Owner (2026-12-10)», tras el cierre aprobado de T08 y de la feature `02-usuarios-seguridad`. Reemplaza solo el estado de la fase 2; no cambia alcance, orden ni dependencias. Aprobado por el Product Owner.

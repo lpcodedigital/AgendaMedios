@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AgendaMedios{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{% static 'vendor/bootstrap/5.3.9/css/bootstrap.min.css' %}"
+    >
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'accounts:home' %}">AgendaMedios</a>
+        <div class="d-flex align-items-center gap-3">
+          {% if user.is_authenticated %}
+            <span class="navbar-text text-white-50">{{ user.get_username }}</span>
+            {% if perms.accounts.manage_users %}
+              <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:user_list' %}">
+                Usuarios
+              </a>
+            {% endif %}
+            {% if perms.audit.view_audit %}
+              <a class="btn btn-outline-light btn-sm" href="{% url 'audit:event_list' %}">
+                Auditoría
+              </a>
+            {% endif %}
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:password_change' %}">
+              Cambiar contraseña
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'vendor/bootstrap/5.3.9/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

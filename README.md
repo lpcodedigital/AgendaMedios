@@ -4,15 +4,18 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 ## Estado actual
 
-La feature `01-base-proyecto` está autorizada para ejecución. T01 (`Scaffold Django e imagen inicial`) ya incorpora el proyecto Django mínimo, el endpoint `GET /health/`, la imagen de desarrollo y una primera puerta de calidad; queda pendiente de revisión y aprobación humana. Docker Compose, PostgreSQL y la verificación completa se incorporan en T02–T06.
+Las features `01-base-proyecto` y `02-usuarios-seguridad` están completadas y auditadas. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
+
+La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10. No hay feature activa ni tarea abierta; la siguiente fase (`03-directorio`) queda pendiente de aprobación del Product Owner y de su especificación, plan y tareas antes de iniciar implementación.
 
 La documentación funcional y técnica se encuentra en:
 
 - `PROJECT-INITIALIZATION.md`: reglas iniciales de ingeniería.
 - `AGENTS.md`: contrato operativo y flujo de agentes.
 - `spec/constitution/`: misión, roadmap y stack aprobados.
-- `spec/features/01-base-proyecto/`: especificación, plan y tareas de la base.
-- `progress/`: puntero de la tarea activa e historial de evidencias.
+- `spec/features/01-base-proyecto/`: especificación, plan y tareas de la base completada.
+- `spec/features/02-usuarios-seguridad/`: especificación, plan y tareas de la feature completada.
+- `progress/`: puntero de estado e historial de evidencias.
 
 ## Stack aprobado
 
@@ -29,16 +32,20 @@ Las versiones exactas y las decisiones tecnológicas están en `spec/constitutio
 
 ```text
 .opencode/          Agentes, comandos y skill Context7
-apps/core/          Aplicación técnica sin modelos (salud)
-config/             URLs, WSGI/ASGI y settings base/development
+apps/core/          Aplicación técnica y endpoint de salud
+config/             URLs, WSGI/ASGI y settings multientorno
 progress/           Estado operativo e historial append-only
-requirements/       Manifiestos directos base y testing
-scripts/            Puerta de calidad
+requirements/       Manifiestos directos y locks de dependencias
+scripts/            Verificación y pruebas de humo
 spec/
   constitution/     Alcance, fases y stack autorizados
   features/         Especificaciones por feature
-tests/              Pruebas de configuración, salud y humo
+static/vendor/      Bootstrap y Chart.js locales
+tests/              Pruebas de configuración, integración y humo
 AGENTS.md           Reglas de trabajo
+compose*.yaml       Configuración Docker Compose por entorno
+Dockerfile          Imágenes development y production
+Makefile            Comandos operativos
 PROJECT-INITIALIZATION.md
 README.md
 opencode.json       Configuración local de OpenCode, sin secretos
@@ -77,11 +84,36 @@ No se invocan subagentes salvo solicitud expresa. No se realizan commits ni otra
 
 ## Arranque de la aplicación
 
-T01 todavía no incluye Docker Compose ni `Makefile`; esos comandos llegan en T02. La imagen de desarrollo puede construirse y verificarse localmente:
+Requiere Docker y Docker Compose. La preparación crea configuración local sin sobrescribir archivos existentes:
 
 ```sh
-docker build --target development -t agendamedios-base:dev .
-docker run --rm agendamedios-base:dev ./scripts/verify.sh
+make prepare
+make up
+make migrate
+make provision
 ```
 
-La puerta obligatoria de calidad es `scripts/verify.sh`; en T01 ejecuta Ruff, comprobaciones de Django y las pruebas iniciales sin PostgreSQL.
+El endpoint técnico está disponible en `GET /health/`. Para detener los contenedores sin eliminar volúmenes:
+
+```sh
+make down
+```
+
+## Aprovisionamiento y auditoría
+
+`make provision` crea las cuentas iniciales con `INITIAL_*_USERNAME` e `INITIAL_*_PASSWORD` definidas en `.env` (por defecto `admin`, `editor` y `visor`). Es idempotente: no sobrescribe contraseñas existentes, no imprime secretos y falla de forma explícita si una cuenta nueva carece de una contraseña válida. Requiere haber ejecutado `make up` y `make migrate`.
+
+Los administradores pueden consultar el historial de solo lectura en `/audit/`; el listado admite filtros simples y cada consulta queda auditada sin generar bucles.
+
+Verificaciones disponibles:
+
+```sh
+make test
+make verify
+make smoke
+make check-prod
+```
+
+`make help` muestra los comandos operativos. La puerta obligatoria de calidad es `scripts/verify.sh`.
+
+`make smoke` ejecuta el humo integral de la aplicación y de la configuración Docker. Incluye un humo de seguridad en el entorno testing aislado que comprueba la protección de rutas, login y logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña y consulta de auditoría. Ese humo genera credenciales desechables en tiempo de ejecución, no lee `.env` y no usa secretos reales. `make verify` ejecuta ese humo de seguridad antes de la suite completa.
