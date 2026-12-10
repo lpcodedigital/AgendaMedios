@@ -1,0 +1,7 @@
+# Dependencias de desarrollo, pruebas y calidad aprobadas.
+-r base.txt
+ruff==0.17.6
+pytest==9.2.0
+pytest-django==4.14.0
+pytest-cov==7.1.0
+pip-audit==2.10.1
