@@ -47,9 +47,9 @@
 - **Condición adicional:** el Product Owner o Lead Planner valida previamente el total, códigos y nombres del catálogo contra una fuente oficial. Si no puede verificarse, la tarea no se cierra.
 - **Cierre esperado:** migraciones limpias, 106 municipios, permisos correctos y pruebas verdes; `READY_FOR_REVIEW`.
 
-## - [ ] T02 — Servicios, formularios y formsets
+## - [x] T02 — Servicios, formularios y formsets
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner (2026-12-10); `make check-prod && make verify` verdes: 297 pruebas, cobertura 96 %, sin migraciones pendientes ni hallazgos de Ruff.
 - **Gate:** AUTO si todas las verificaciones están verdes.
 - **Dependencias:** T01 `COMPLETED`.
 - **allowed_files:**
