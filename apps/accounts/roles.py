@@ -13,9 +13,20 @@ ROLE_NAMES = (ADMINISTRADOR, EDITOR, VISOR)
 # Permisos asignados a cada grupo. Las features operativas ampliarán este mapa
 # mediante cambios controlados y aprobados.
 ROLE_PERMISSIONS = {
-    ADMINISTRADOR: ("accounts.manage_users", "audit.view_audit"),
-    EDITOR: (),
-    VISOR: (),
+    ADMINISTRADOR: (
+        "accounts.manage_users",
+        "audit.view_audit",
+        "directory.view_directoryentry",
+        "directory.add_directoryentry",
+        "directory.change_directoryentry",
+        "directory.delete_directoryentry",
+    ),
+    EDITOR: (
+        "directory.view_directoryentry",
+        "directory.add_directoryentry",
+        "directory.change_directoryentry",
+    ),
+    VISOR: ("directory.view_directoryentry",),
 }
 
 
