@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from . import views
+from . import password_views, views
 from .forms import LoginForm
 
 app_name = "accounts"
@@ -23,5 +23,10 @@ urlpatterns = [
     ),
     path("logout/", LogoutView.as_view(next_page="accounts:login"), name="logout"),
     path("", views.home, name="home"),
-    path("password-change/", views.password_change_required, name="password_change"),
+    path("password-change/", password_views.password_change, name="password_change"),
+    path(
+        "users/<int:user_id>/password-reset/",
+        password_views.password_reset,
+        name="password_reset",
+    ),
 ]
