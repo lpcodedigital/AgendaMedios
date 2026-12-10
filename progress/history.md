@@ -342,3 +342,33 @@
 - Estado del puntero: feature `02-usuarios-seguridad`, sin tarea activa, `IDLE`, rutas de spec/plan/task y `allowed_files` vacío.
 - Alcance: no se abrió T01 ni se creó código de producto; esta actuación solo actualizó estado documental y bitácora.
 
+
+## 2026-12-10 — T01 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — modelo de usuarios, roles y migraciones.
+- Alcance: aplicación `accounts` con `UserProfile`, permiso `accounts.manage_users`, grupos Administrador/Editor/Visor y sincronización idempotente de permisos mediante `post_migrate`. Todos los cambios de producto quedaron dentro de `allowed_files` de T01.
+- Archivos modificados/creados: `apps/accounts/__init__.py`, `apps/accounts/apps.py`, `apps/accounts/models.py`, `apps/accounts/roles.py`, `apps/accounts/migrations/__init__.py`, `apps/accounts/migrations/0001_initial.py`, `config/settings/base.py` (registro de `apps.accounts`), `tests/accounts/__init__.py`, `tests/accounts/conftest.py`, `tests/accounts/test_models.py` y `tests/accounts/test_roles.py`.
+- Context7: documentación Django 5.2 servida por `/websites/djangoproject_en` (Django 5.2.20): `post_migrate` y conexión desde `AppConfig.ready()`, `Meta.permissions`, `Group.permissions.set()`, uso de `AUTH_USER_MODEL` en `OneToOneField`/`ForeignKey` y ejecución de `makemigrations`.
+- Entregable:
+  - `UserProfile` uno-a-uno con el usuario (`related_name="profile"`), con `must_change_password`, `session_version` positivo, `created_at`/`updated_at`, actores `created_by`/`updated_by` y datos de desactivación; permisos `Meta` con `manage_users`.
+  - Creación automática del perfil al crear un usuario mediante `post_save`, para mantener la invariante de un perfil por usuario.
+  - `roles.py` con nombres centralizados, mapa exacto de permisos, `sync_role_groups` idempotente conectado a `post_migrate`, y `get_user_role`/`set_user_role` que garantizan un único rol y sustituyen el anterior.
+  - Migración `accounts.0001_initial` generada con `manage.py makemigrations accounts` y aplicada correctamente en la base de testing.
+- Pruebas específicas: `tests/accounts` con 19 pruebas verdes (7 de modelo y 12 de roles).
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida; `collectstatic` copió 7 estáticos; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (55 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **106 pruebas aprobadas**; cobertura **94 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan contraseñas desechables; no se registraron secretos ni valores sensibles. No se realizaron commits ni mutaciones de git.
+- Incidencias: ninguna. Ruff reformateó tres archivos escritos (incluida la migración generada) dentro de `allowed_files`; no requirió ciclos de autocorrección.
+- Desviaciones: el receptor `post_save` de creación de perfil se ubicó en `models.py` porque `apps/accounts/signals.py` no figura en `allowed_files` de T01. Se añadieron los helpers `get_user_role`/`set_user_role` en `roles.py` para centralizar la invariante de rol único.
+- Estado: T01 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T01 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T01 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T01, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 106 pruebas aprobadas, cobertura 94 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; migración `accounts.0001` aplicada en base de testing; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos modificados y nuevos (`apps/accounts/**`, `tests/accounts/**`, `config/settings/base.py`) quedan dentro de `allowed_files` de T01; `git diff --check` sin errores; búsqueda de patrones de claves o secretos en Python sin coincidencias.
+- Aprobación del Product Owner: cierre de T01 y su gate humano de modelo de usuarios, roles y migraciones aprobados expresamente el 2026-12-10.
+- Resultado: T01 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T02, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.

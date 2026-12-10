@@ -18,9 +18,9 @@
 
 ---
 
-## - [ ] T01 — Modelo de perfil y roles
+## - [x] T01 — Modelo de perfil y roles
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — modelo de usuarios, roles y migraciones.
 - **Dependencias:** feature 01 `COMPLETED`; especificación y plan autorizados.
 - **allowed_files:**
