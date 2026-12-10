@@ -12,6 +12,7 @@ class AccountsConfig(AppConfig):
     verbose_name = "Cuentas"
 
     def ready(self):
+        from apps.accounts import signals  # noqa: F401
         from apps.accounts.roles import sync_role_groups
 
         post_migrate.connect(

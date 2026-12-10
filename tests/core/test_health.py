@@ -21,3 +21,8 @@ def test_health_does_not_expose_extra_details(client):
     assert "version" not in payload
     assert "debug" not in payload
     assert "database" not in payload
+
+
+def test_health_stays_public_while_operational_routes_are_protected(client):
+    assert client.get("/health/").status_code == 200
+    assert client.get("/accounts/").status_code == 302

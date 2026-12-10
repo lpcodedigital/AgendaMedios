@@ -64,9 +64,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** migración de auditoría, eventos de autenticación probados y permisos de grupo actualizados; `READY_FOR_REVIEW`.
 
-## - [ ] T03 — Autenticación y sesiones
+## - [x] T03 — Autenticación y sesiones
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED.
 - **Gate:** HUMANO — autenticación y sesiones.
 - **Dependencias:** T02 `COMPLETED`.
 - **allowed_files:**

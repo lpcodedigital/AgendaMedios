@@ -404,3 +404,34 @@
 - Aprobación del Product Owner: cierre de T02 y su gate humano de modelo de auditoría y migraciones aprobados expresamente el 2026-12-10.
 - Resultado: T02 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
 - Alcance: no se abrió T03, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T03 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — autenticación y sesiones.
+- Alcance: autenticación privada con login/logout, home autenticado, protección global con excepciones explícitas de salud y login, versión de sesión, expulsión de cuentas inactivas o con sesión obsoleta, coordinación de la pantalla de cambio obligatorio y mensajes genéricos de credenciales. Todos los cambios de producto quedaron dentro de `allowed_files` de T03.
+- Context7: documentación Django 5.2 (`/websites/djangoproject_en`). Se verificaron `LoginRequiredMiddleware` y `login_not_required`, `LoginView`/`LogoutView` (POST y `next` seguro), `AuthenticationForm.confirm_login_allowed` y `update_session_auth_hash`.
+- Archivos creados: `apps/accounts/forms.py`, `apps/accounts/middleware.py`, `apps/accounts/services.py`, `apps/accounts/signals.py`, `apps/accounts/views.py`, `apps/accounts/urls.py`, `templates/base.html`, `templates/accounts/login.html`, `templates/accounts/home.html`, `tests/accounts/test_auth.py` y `tests/accounts/test_sessions.py`.
+- Archivos modificados: `apps/accounts/apps.py` (conexión de señales), `apps/core/views.py` (salud con `login_not_required`), `config/settings/base.py` (middleware de protección/estado y `LOGIN_URL`/redirecciones), `config/urls.py` (namespace `accounts` y raíz), `tests/core/test_health.py` y `tests/audit/test_auth_signals.py`.
+- Entregable:
+  - `LoginForm` con un único mensaje genérico para credenciales inválidas o cuentas inactivas; `LoginView`/`LogoutView` nativos con `next` local seguro y logout únicamente por POST.
+  - `LoginRequiredMiddleware` protege por defecto; `/health/` y el login se excluyen explícitamente con `login_not_required`.
+  - `AccountStateMiddleware` descarta sesiones obsoletas, cierra sesiones de cuentas inactivas o con versión distinta y redirige a cambio de contraseña cuando `must_change_password` está activo, dejando accesibles login, logout, salud y cambio.
+  - Señal `user_logged_in` que fija `account_session_version`; servicio `invalidate_user_sessions` para futuras desactivaciones/reactivaciones.
+  - Pantalla provisional coordinada en `accounts:password_change`; T04 implementará el flujo real de contraseñas y sustituirá la vista.
+  - Templates base, login y home con Bootstrap local, CSRF, navegación por sesión y mensajes.
+- Verify ejecutado: `make check-prod && make verify`.
+- Resultado `make check-prod` (verde): Compose production válido; imagen production construida con `collectstatic` (7 estáticos); `check --deploy` conserva únicamente el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Resultado `make verify` (verde): Ruff lint y `ruff format --check` sin hallazgos (75 archivos); Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin migraciones pendientes; **154 pruebas aprobadas**; cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Seguridad: las pruebas usan credenciales desechables; no se registraron secretos, contraseñas ni tokens. No se realizaron commits ni mutaciones de git.
+- Desviaciones: la pantalla de cambio obligatorio es provisional y reutiliza `templates/accounts/home.html` porque el template y el flujo definitivos pertenecen a T04; el middleware se apoya en las rutas nombradas y no en `request.resolver_match`, que no está disponible antes de resolver la vista. No se amplió alcance ni se tocaron especificaciones, constitución o `AGENTS.md`.
+- Estado: T03 marcada `READY_FOR_REVIEW` con checkbox actualizado; `progress/current-task.json` conserva T03 y sus `allowed_files` con estado `READY_FOR_REVIEW`. Pendiente de sesión independiente de Reviewer y aprobación del Product Owner.
+
+## 2026-12-10 — T03 revisada y cerrada
+
+- Rol: Reviewer independiente y Product Owner; segundo cierre ejecutado por Lead Planner.
+- Veredicto del Reviewer: `APPROVED` para T03, comunicado por el Product Owner el 2026-12-10. La sesión independiente de revisión se ejecutó fuera de esta sesión.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 154 pruebas aprobadas, cobertura 96 %, Ruff lint/format sin hallazgos (75 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): los archivos nuevos y modificados de producto (`apps/accounts/{apps,forms,middleware,services,signals,views,urls}.py`, `apps/core/views.py`, `config/settings/base.py`, `config/urls.py`, `templates/base.html`, `templates/accounts/{login,home}.html`, `tests/accounts/{test_auth,test_sessions}.py`, `tests/core/test_health.py`, `tests/audit/test_auth_signals.py`) quedan dentro de `allowed_files` de T03; `progress/current-task.json` es JSON válido; `git diff --check` sin errores; búsqueda estática de claves, secretos, contraseñas y tokens sin coincidencias.
+- Aprobación del Product Owner: cierre de T03 y su gate humano de autenticación y sesiones aprobados expresamente el 2026-12-10.
+- Resultado: T03 marcada `COMPLETED` con checkbox actualizado; `current-task.json` queda sin tarea activa, en `IDLE` y con `allowed_files` vacío, conservando la feature `02-usuarios-seguridad` y sus rutas.
+- Alcance: no se abrió T04, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
