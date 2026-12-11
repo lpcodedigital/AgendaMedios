@@ -125,9 +125,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** Editor/Visor denegados, errores auditados y eventos de eliminación conservados; `READY_FOR_REVIEW`.
 
-## - [ ] T06 — Integración, humo y documentación
+## - [x] T06 — Integración, humo y documentación
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner (2026-12-10). `make smoke && make verify && make check-prod` verdes: 369 pruebas, cobertura 96 %, humo de Directorio con 6 pruebas verdes; sin residuos ni secretos.
 - **Gate:** HUMANO — integración, migraciones y datos.
 - **Dependencias:** T05 `COMPLETED`.
 - **allowed_files:**
