@@ -98,9 +98,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** rutas protegidas, filtros y descargas privadas auditadas; `READY_FOR_REVIEW` si hay hallazgos, o cierre AUTO si todo está verde.
 
-## - [ ] T05 — Alta y edición con evidencias
+## - [x] T05 — Alta y edición con evidencias
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — H-01 y H-02 corregidos por el Worker el 2026-12-11 dentro de los `allowed_files` ampliados; `make check-prod && make verify` verdes (572 pruebas, cobertura 96 %). H-03 resuelta por el Lead Planner en infraestructura. Veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner del gate HUMANO (operaciones de pago y archivos) el 2026-12-11.
 - **Gate:** HUMANO — operaciones de pago y archivos.
 - **Dependencias:** T04 `COMPLETED`.
 - **allowed_files:**
@@ -110,10 +110,13 @@
   - `apps/payments/urls.py`
   - `templates/payments/form.html`
   - `templates/payments/_evidence_existing.html`
+  - `templates/payments/list.html`
+  - `templates/payments/detail.html`
   - `static/payments/payment-form.js`
   - `tests/payments/test_views_create_edit.py`
   - `tests/payments/test_evidence_ui.py`
 - **Entregable:** formularios GET/POST de alta/edición; defaults; límites de fecha; selector buscable; cámara/galería; vista previa/retoma; carga múltiple; eliminación de evidencias; advertencia de duplicidad y snapshot no editable.
+- **Correcciones autorizadas (2026-12-11):** el Worker debe resolver H-01 y H-02 dentro de estos `allowed_files`. (H-01) añadir en `list.html` la acción «Nuevo pago» condicionada por `add_payment` y en `detail.html` la acción «Editar» condicionada por `change_payment`; (H-02) hacer funcional la búsqueda de destinatario sin `option.hidden`, preservando la selección y evitando que `Enter` envíe el formulario. (H-03) quedó resuelto por el Lead Planner en infraestructura (`compose.yaml` y `compose.prod.yaml`: servicio `media-init`, más `chown` verificado); no hay cambios de código de producto pendientes para el almacenamiento.
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** alta/edición con archivos y duplicidad conformes; `READY_FOR_REVIEW`.
 

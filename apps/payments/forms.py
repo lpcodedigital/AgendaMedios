@@ -22,6 +22,26 @@ from .services import (
 
 NOTES_MAX_LENGTH = 2000
 EVIDENCE_ACCEPT = ".jpg,.jpeg,.png,.pdf"
+DIRECTORY_EMPTY_LABEL = "Seleccione un destinatario"
+
+
+def _directory_entry_choices():
+    """Agrupa los destinatarios por tipo y arma una etiqueta legible.
+
+    El valor de cada opción sigue siendo la clave primaria del registro, por lo
+    que la validación del ``ModelChoiceField`` no cambia. La búsqueda local se
+    resuelve en el navegador filtrando estas mismas opciones.
+    """
+    choices = [("", DIRECTORY_EMPTY_LABEL)]
+    groups = {}
+    entries = DirectoryEntry.objects.order_by("kind", "name", "folio")
+    for entry in entries:
+        label = f"{entry.folio} · {entry.name}"
+        if entry.medium:
+            label = f"{label} ({entry.medium})"
+        groups.setdefault(entry.get_kind_display(), []).append((entry.pk, label))
+    choices.extend((group, options) for group, options in groups.items())
+    return choices
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -100,8 +120,12 @@ class PaymentForm(forms.ModelForm):
         self.fields["deposit_date"].widget.attrs["max"] = today.isoformat()
 
         if self.instance.pk is None:
-            self.fields["directory_entry"].queryset = DirectoryEntry.objects.all()
-            self.fields["directory_entry"].empty_label = "Seleccione un destinatario"
+            entry_field = self.fields["directory_entry"]
+            entry_field.queryset = DirectoryEntry.objects.all()
+            # Las opciones se evalúan solo al renderizar, no al construir el
+            # formulario. Así un formulario inválido puede validarse sin tocar
+            # la base de datos y la búsqueda sigue agrupada por tipo.
+            entry_field.choices = _directory_entry_choices
             if not self.is_bound:
                 self.initial.setdefault("period_year", today.year)
                 self.initial.setdefault("period_month", today.month)
