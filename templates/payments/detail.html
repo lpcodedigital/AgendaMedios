@@ -18,6 +18,11 @@
       {% if perms.payments.change_payment %}
         <a href="{% url 'payments:edit' payment.pk %}" class="btn btn-primary">Editar</a>
       {% endif %}
+      {% if perms.payments.delete_payment %}
+        <a href="{% url 'payments:delete' payment.pk %}" class="btn btn-outline-danger">
+          Eliminar
+        </a>
+      {% endif %}
       <a href="{% url 'payments:list' %}" class="btn btn-outline-secondary">
         Volver al listado
       </a>

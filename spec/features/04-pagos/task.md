@@ -120,9 +120,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** alta/edición con archivos y duplicidad conformes; `READY_FOR_REVIEW`.
 
-## - [ ] T06 — Eliminación de pagos y protección del Directorio
+## - [x] T06 — Eliminación de pagos y protección del Directorio
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — implementada y verificada por el Worker el 2026-12-11; `make check-prod && make verify` verdes (593 pruebas, cobertura 96 %; `apps/payments/services.py` 100 %, `views.py` 88 %). Veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner del gate HUMANO (eliminación e integridad de datos) el 2026-12-11, tras validar el flujo de eliminación.
 - **Gate:** HUMANO — eliminación e integridad de datos.
 - **Dependencias:** T05 `COMPLETED`.
 - **allowed_files:**
