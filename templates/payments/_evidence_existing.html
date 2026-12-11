@@ -1,0 +1,57 @@
+{% if payment and payment.evidence_files.all %}
+  <div class="mb-3">
+    <p class="form-label mb-2">Evidencias existentes</p>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Archivo</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Tamaño</th>
+            <th scope="col">Acciones</th>
+            <th scope="col" class="text-end">Eliminar</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for evidence in payment.evidence_files.all %}
+            <tr>
+              <td>{{ evidence.original_name }}</td>
+              <td>{{ evidence.get_content_type_display }}</td>
+              <td>{{ evidence.size|filesizeformat }}</td>
+              <td>
+                <a
+                  href="{% url 'payments:evidence' evidence.pk %}"
+                  class="btn btn-outline-secondary btn-sm"
+                  {% if evidence.content_type != "application/pdf" %}target="_blank" rel="noopener"{% endif %}
+                >
+                  {% if evidence.content_type == "application/pdf" %}Descargar PDF{% else %}Ver imagen{% endif %}
+                </a>
+              </td>
+              <td class="text-end">
+                <div class="form-check d-flex justify-content-end align-items-center gap-2">
+                  <input
+                    class="form-check-input mt-0"
+                    type="checkbox"
+                    name="remove_evidence_ids"
+                    value="{{ evidence.pk }}"
+                    id="remove-evidence-{{ evidence.pk }}"
+                    {% if form.remove_evidence_ids.value and evidence.pk|stringformat:"s" in form.remove_evidence_ids.value %}checked{% endif %}
+                  >
+                  <label class="form-check-label text-danger" for="remove-evidence-{{ evidence.pk }}">
+                    Quitar
+                  </label>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="form-text mb-0">
+      Marca «Quitar» para eliminar una evidencia existente al guardar. El archivo se
+      borra después de confirmar el cambio.
+    </p>
+  </div>
+{% elif payment %}
+  <p class="text-muted mb-3">Sin evidencias registradas.</p>
+{% endif %}

@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if mode == "create" %}Nuevo pago{% else %}Editar pago{% endif %} — Pagos
+{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-secondary">Pagos</span>
+        {% if mode == "edit" and payment %}
+          <span class="badge bg-dark font-monospace">{{ payment.recipient_folio }}</span>
+        {% endif %}
+      </div>
+      <h1 class="h3 mb-1">
+        {% if mode == "create" %}Nuevo pago{% else %}Editar pago{% endif %}
+      </h1>
+      <p class="text-muted mb-0">
+        {% if mode == "create" %}
+          Registre un pago ya realizado. Monto, periodo y fecha de depósito son obligatorios.
+        {% else %}
+          Actualice monto, periodo, fecha, notas y evidencias. El destinatario no es editable.
+        {% endif %}
+      </p>
+    </div>
+    <a
+      href="{% if mode == 'edit' and payment %}{% url 'payments:detail' payment.pk %}{% else %}{% url 'payments:list' %}{% endif %}"
+      class="btn btn-outline-secondary"
+    >
+      Cancelar
+    </a>
+  </div>
+
+  {% if duplicate %}
+    <div class="alert alert-warning" role="alert">
+      <h2 class="h6 alert-heading">Este destinatario ya tiene un pago en este periodo</h2>
+      <p class="mb-2">
+        <strong>{{ duplicate.recipient_name }}</strong> tiene otro pago registrado en
+        {{ duplicate.period_month|stringformat:"02d" }}/{{ duplicate.period_year }}
+        por ${{ duplicate.amount|floatformat:2 }}.
+      </p>
+      <p class="mb-0">
+        Puedes guardarlo de todos modos. Si habías adjuntado evidencias, vuelve a
+        seleccionarlas antes de continuar.
+      </p>
+    </div>
+  {% endif %}
+
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    data-payment-form
+    data-max-files="{{ max_evidence_files }}"
+    data-max-size-mb="{{ max_evidence_size_mb }}"
+    data-today-year="{{ today|date:'Y' }}"
+    data-today-month="{{ today|date:'n' }}"
+  >
+    {% csrf_token %}
+    {{ form.confirm_duplicate }}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if mode == "create" %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Destinatario</div>
+        <div class="card-body">
+          <label for="recipient-search" class="form-label">Buscar destinatario</label>
+          <div class="input-group mb-2">
+            <input
+              type="search"
+              id="recipient-search"
+              class="form-control"
+              placeholder="Folio, nombre o medio"
+              autocomplete="off"
+              aria-controls="{{ form.directory_entry.id_for_label }}"
+              aria-describedby="recipient-search-help"
+            >
+            <button
+              type="button"
+              id="recipient-search-clear"
+              class="btn btn-outline-secondary"
+              hidden
+            >
+              Limpiar búsqueda
+            </button>
+          </div>
+          <p id="recipient-search-help" class="form-text">
+            Escribe para filtrar la lista. Los destinatarios se agrupan por tipo.
+          </p>
+          <p
+            id="recipient-search-status"
+            class="form-text text-muted mb-2"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <label for="{{ form.directory_entry.id_for_label }}" class="form-label">
+            {{ form.directory_entry.label }}
+          </label>
+          {{ form.directory_entry }}
+          {% for error in form.directory_entry.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="card shadow-sm mb-4">
+        <div class="card-header">Destinatario histórico (no editable)</div>
+        <div class="card-body">
+          {% if payment %}
+            <dl class="row mb-2">
+              <dt class="col-sm-4">Folio histórico</dt>
+              <dd class="col-sm-8 font-monospace">{{ payment.recipient_folio }}</dd>
+              <dt class="col-sm-4">Nombre histórico</dt>
+              <dd class="col-sm-8">{{ payment.recipient_name }}</dd>
+              <dt class="col-sm-4">Medio histórico</dt>
+              <dd class="col-sm-8">{{ payment.recipient_medium|default:"—" }}</dd>
+              <dt class="col-sm-4">Tipo histórico</dt>
+              <dd class="col-sm-8">{{ payment.get_recipient_kind_display }}</dd>
+            </dl>
+          {% endif %}
+          <p class="text-muted small mb-0">
+            El destinatario y su snapshot se conservan como se registraron y no
+            pueden modificarse desde este formulario.
+          </p>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Datos del pago</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label for="{{ form.amount.id_for_label }}" class="form-label">
+              {{ form.amount.label }}
+            </label>
+            {{ form.amount }}
+            {% for error in form.amount.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="{{ form.period_year.id_for_label }}" class="form-label">
+              {{ form.period_year.label }}
+            </label>
+            {{ form.period_year }}
+            {% for error in form.period_year.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-6 col-md-2">
+            <label for="{{ form.period_month.id_for_label }}" class="form-label">
+              {{ form.period_month.label }}
+            </label>
+            {{ form.period_month }}
+            {% for error in form.period_month.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-3">
+            <label for="{{ form.deposit_date.id_for_label }}" class="form-label">
+              {{ form.deposit_date.label }}
+            </label>
+            {{ form.deposit_date }}
+            {% for error in form.deposit_date.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.notes.id_for_label }}" class="form-label">
+              {{ form.notes.label }}
+            </label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Evidencias</div>
+      <div class="card-body">
+        {% if mode == "edit" %}
+          {% include "payments/_evidence_existing.html" %}
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.evidence_files.id_for_label }}" class="form-label">
+            {{ form.evidence_files.label }}
+          </label>
+          {{ form.evidence_files }}
+          <div class="form-text">{{ form.evidence_files.help_text }}</div>
+          {% for error in form.evidence_files.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+          {% for error in form.remove_evidence_ids.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label for="payment-camera" class="form-label">Cámara</label>
+          <input
+            type="file"
+            id="payment-camera"
+            class="form-control"
+            accept="image/*"
+            capture="environment"
+          >
+          <div class="form-text">
+            En dispositivos móviles abre la cámara para fotografiar una evidencia.
+            Los PDF deben seleccionarse desde archivos.
+          </div>
+        </div>
+
+        <div id="payment-evidence-preview" class="row g-2" aria-live="polite"></div>
+        <div id="payment-evidence-feedback" class="small mt-2" role="status"></div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if duplicate %}
+        <button type="submit" name="confirm_duplicate" value="1" class="btn btn-warning">
+          Continuar y guardar
+        </button>
+      {% else %}
+        <button type="submit" class="btn btn-primary">
+          {% if mode == "edit" %}Guardar cambios{% else %}Registrar pago{% endif %}
+        </button>
+      {% endif %}
+      <a
+        href="{% if mode == 'edit' and payment %}{% url 'payments:detail' payment.pk %}{% else %}{% url 'payments:list' %}{% endif %}"
+        class="btn btn-outline-secondary"
+      >
+        Cancelar
+      </a>
+    </div>
+  </form>
+
+  <script src="{% static 'payments/payment-form.js' %}" defer></script>
+{% endblock %}

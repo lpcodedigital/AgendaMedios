@@ -20,6 +20,23 @@ services:
     networks:
       - agendamedios
 
+  # Ajusta la propiedad del volumen nombrado (creado por Docker como root)
+  # antes de que la aplicación no-root escriba evidencias en /data/media.
+  media-init:
+    build:
+      context: .
+      target: development
+    user: root
+    command:
+      - sh
+      - -c
+      - mkdir -p /data/media && chown -R app:app /data/media
+    restart: "no"
+    volumes:
+      - media_data:/data/media
+    networks:
+      - agendamedios
+
   web:
     build:
       context: .
@@ -31,6 +48,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      media-init:
+        condition: service_completed_successfully
     volumes:
       - media_data:/data/media
     networks:

@@ -20,13 +20,23 @@ ROLE_PERMISSIONS = {
         "directory.add_directoryentry",
         "directory.change_directoryentry",
         "directory.delete_directoryentry",
+        "payments.view_payment",
+        "payments.add_payment",
+        "payments.change_payment",
+        "payments.delete_payment",
     ),
     EDITOR: (
         "directory.view_directoryentry",
         "directory.add_directoryentry",
         "directory.change_directoryentry",
+        "payments.view_payment",
+        "payments.add_payment",
+        "payments.change_payment",
     ),
-    VISOR: ("directory.view_directoryentry",),
+    VISOR: (
+        "directory.view_directoryentry",
+        "payments.view_payment",
+    ),
 }
 
 

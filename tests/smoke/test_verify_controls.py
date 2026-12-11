@@ -7,6 +7,7 @@ VERIFY = ROOT / "scripts" / "verify.sh"
 SMOKE = ROOT / "scripts" / "smoke.sh"
 AUTH_SMOKE = ROOT / "tests" / "smoke" / "test_authentication.py"
 DIRECTORY_SMOKE = ROOT / "tests" / "smoke" / "test_directory.py"
+PAYMENTS_SMOKE = ROOT / "tests" / "smoke" / "test_payments.py"
 
 REQUIRED_CONTROLS = (
     "ruff check .",
@@ -35,6 +36,10 @@ def _auth_smoke_content():
 
 def _directory_smoke_content():
     return DIRECTORY_SMOKE.read_text(encoding="utf-8")
+
+
+def _payments_smoke_content():
+    return PAYMENTS_SMOKE.read_text(encoding="utf-8")
 
 
 def test_verify_script_fails_fast():
@@ -134,3 +139,50 @@ def test_directory_smoke_covers_the_required_flows():
         "DirectoryBankAccount",
     ):
         assert token in content, f"El humo de Directorio no cubre: {token}"
+
+
+def test_smoke_runs_the_payments_smoke_in_the_isolated_testing_stack():
+    content = _smoke_content()
+
+    assert "tests/smoke/test_payments.py" in content
+    assert "COMPOSE_TEST" in content
+    assert "down -v" not in content
+
+
+def test_smoke_prepares_migrations_before_the_payments_smoke():
+    content = _smoke_content()
+    marker = content.index("tests/smoke/test_payments.py")
+    block = content[max(0, marker - 300) : marker]
+
+    assert "migrate --noinput" in block
+
+
+def test_payments_smoke_uses_only_disposable_credentials():
+    content = _payments_smoke_content()
+
+    assert "secrets." in content
+    assert "os.environ" not in content
+    assert "INITIAL_ADMIN_PASSWORD=" not in content
+    assert "INITIAL_EDITOR_PASSWORD=" not in content
+    assert "INITIAL_VISOR_PASSWORD=" not in content
+
+
+def test_payments_smoke_covers_the_required_flows():
+    content = _payments_smoke_content()
+
+    for token in (
+        "Payment",
+        "PaymentEvidence",
+        "payments:list",
+        "payments:create",
+        "payments:edit",
+        "payments:delete",
+        "payments:evidence",
+        "CREATE_PAYMENT",
+        "UPDATE_PAYMENT",
+        "DELETE_PAYMENT",
+        "VIEW_PAYMENT",
+        "DOWNLOAD_PAYMENT_EVIDENCE",
+        "directory:delete",
+    ):
+        assert token in content, f"El humo de Pagos no cubre: {token}"
