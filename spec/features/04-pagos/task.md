@@ -61,9 +61,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** reglas del pago y duplicidad probadas sin escritura parcial; cualquier fallo eleva a revisión humana.
 
-## - [ ] T03 — Validación y ciclo de vida de evidencias
+## - [x] T03 — Validación y ciclo de vida de evidencias
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — implementada y verificada por el Worker el 2026-12-11; `make check-prod && make verify` verdes (521 pruebas, cobertura 97 %; `apps/payments/files.py` 97 %, `forms.py`, `models.py` y `services.py` 100 %). Veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner del gate HUMANO (validación de archivos, almacenamiento y seguridad) el 2026-12-11.
 - **Gate:** HUMANO — validación de archivos, almacenamiento y seguridad.
 - **Dependencias:** T02 `COMPLETED`.
 - **allowed_files:**
