@@ -160,6 +160,34 @@ def _delete_evidence_rows(evidences):
     return stored
 
 
+def _collect_evidence_files(payment):
+    """Recopila las rutas de las evidencias antes de eliminar el pago."""
+    stored = []
+    for evidence in payment.evidence_files.select_for_update().all():
+        if evidence.file and evidence.file.name:
+            stored.append((evidence.file.storage, evidence.file.name))
+    return stored
+
+
+def _deletion_description(payment):
+    """Resume el snapshot eliminado sin rutas ni contenido de archivos.
+
+    El plan conserva identificador, folio, nombre, medio, periodo y monto como
+    evidencia histórica de la eliminación. La descripción se limita al máximo
+    del campo de auditoría para no romper el registro.
+    """
+    parts = [
+        f"Eliminación de pago {payment.pk}",
+        f"folio={payment.recipient_folio}",
+        f"nombre={payment.recipient_name}",
+    ]
+    if payment.recipient_medium:
+        parts.append(f"medio={payment.recipient_medium}")
+    parts.append(f"periodo={payment.period_month:02d}/{payment.period_year}")
+    parts.append(f"monto={payment.amount}")
+    return "; ".join(parts)[:255]
+
+
 def _persist_evidence(payment, validated, stored_files):
     """Guarda el archivo y su fila; registra la ruta para limpieza en rollback."""
     evidence = PaymentEvidence(
@@ -437,6 +465,80 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
     _schedule_file_deletion(files_to_delete, deletion_warnings)
     persisted.evidence_deletion_warnings = deletion_warnings
     return persisted
+
+
+def delete_payment(*, actor, payment):
+    """Elimina físicamente un pago y sus evidencias.
+
+    La operación es exclusiva del permiso ``delete_payment`` (Administrador).
+    Dentro de una transacción se bloquea el pago, se recopilan las rutas de sus
+    evidencias, se elimina la fila —con cascada de evidencias— y se audita el
+    snapshot. Los archivos físicos se borran después del commit para no perder
+    el registro si la transacción se revierte. Un fallo de borrado de archivos
+    se devuelve como advertencia y no se presenta como éxito completo.
+    """
+    action = AuditEvent.Action.DELETE_PAYMENT
+
+    if not _is_persisted_user(actor):
+        _audit_failure(
+            actor=None,
+            action=action,
+            description="Eliminación de pago sin actor autenticado",
+        )
+        raise PermissionDenied("Se requiere un usuario autenticado.")
+
+    if not _is_persisted(payment):
+        _audit_failure(
+            actor=actor,
+            action=action,
+            description="Eliminación de pago rechazada",
+        )
+        raise ValueError("payment debe ser un pago persistido.")
+
+    if not actor.has_perm(DELETE_PERMISSION):
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=_target_id(payment),
+            description="Eliminación de pago denegada",
+        )
+        raise PermissionDenied("No tiene permiso para eliminar pagos.")
+
+    payment_id = payment.pk
+    stored_files = []
+    warnings = []
+
+    try:
+        with transaction.atomic():
+            persisted = Payment.objects.select_for_update().get(pk=payment_id)
+            stored_files = _collect_evidence_files(persisted)
+            description = _deletion_description(persisted)
+            persisted.delete()
+            _audit_success(
+                actor=actor,
+                action=action,
+                target_id=str(payment_id),
+                description=description,
+            )
+    except Payment.DoesNotExist:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=str(payment_id),
+            description="Pago no encontrado para eliminación",
+        )
+        raise
+    except Exception:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=str(payment_id),
+            description="Eliminación de pago rechazada",
+        )
+        raise
+
+    _schedule_file_deletion(stored_files, warnings)
+    return warnings
 
 
 def remove_payment_evidence(*, actor, evidence):

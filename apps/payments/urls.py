@@ -12,4 +12,5 @@ urlpatterns = [
     path("evidence/<int:evidence_id>/", views.payment_evidence, name="evidence"),
     path("<int:payment_id>/", views.payment_detail, name="detail"),
     path("<int:payment_id>/edit/", views.payment_edit, name="edit"),
+    path("<int:payment_id>/delete/", views.payment_delete, name="delete"),
 ]

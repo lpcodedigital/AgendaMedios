@@ -23,7 +23,7 @@ from apps.audit.services import record_failure, record_success
 
 from .files import MAX_EVIDENCE_FILES, MAX_EVIDENCE_SIZE
 from .forms import PaymentWithEvidenceForm, save_payment_from_form
-from .models import PaymentEvidence
+from .models import Payment, PaymentEvidence
 from .selectors import (
     filter_payments,
     get_payment_detail,
@@ -33,7 +33,9 @@ from .selectors import (
 from .services import (
     ADD_PERMISSION,
     CHANGE_PERMISSION,
+    DELETE_PERMISSION,
     DuplicatePaymentWarning,
+    delete_payment,
 )
 
 VIEW_PERMISSION = "payments.view_payment"
@@ -325,6 +327,39 @@ def payment_edit(request, payment_id):
         form=form,
         payment=payment,
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def payment_delete(request, payment_id):
+    """Confirmación GET y eliminación POST exclusiva de administradores.
+
+    La confirmación no elimina nada: solo el POST invoca el servicio
+    transaccional, que exige ``delete_payment``, borra el pago y sus evidencias
+    y conserva el evento de auditoría con el snapshot. Los fallos de borrado
+    físico de archivos se informan como advertencia después de eliminar el pago.
+    """
+    action = AuditEvent.Action.DELETE_PAYMENT
+    _require_write(
+        request,
+        permission=DELETE_PERMISSION,
+        action=action,
+        description="Eliminación de pago denegada",
+        target_id=payment_id,
+    )
+    payment = _get_payment_or_404(request, payment_id, action=action)
+
+    if request.method == "POST":
+        try:
+            warnings = delete_payment(actor=request.user, payment=payment)
+        except Payment.DoesNotExist:
+            raise Http404("Pago no encontrado.") from None
+        messages.success(request, "Pago eliminado correctamente.")
+        for warning in warnings:
+            messages.warning(request, warning)
+        return redirect("payments:list")
+
+    return render(request, "payments/delete_confirm.html", {"payment": payment})
 
 
 @login_required

@@ -126,12 +126,22 @@
               <td>{{ payment.deposit_date|date:"Y-m-d" }}</td>
               <td>{{ payment.created_by.get_username }}</td>
               <td class="text-end">
-                <a
-                  href="{% url 'payments:detail' payment.pk %}"
-                  class="btn btn-outline-secondary btn-sm"
-                >
-                  Ver
-                </a>
+                <div class="d-inline-flex gap-1">
+                  <a
+                    href="{% url 'payments:detail' payment.pk %}"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    Ver
+                  </a>
+                  {% if perms.payments.delete_payment %}
+                    <a
+                      href="{% url 'payments:delete' payment.pk %}"
+                      class="btn btn-outline-danger btn-sm"
+                    >
+                      Eliminar
+                    </a>
+                  {% endif %}
+                </div>
               </td>
             </tr>
           {% empty %}
