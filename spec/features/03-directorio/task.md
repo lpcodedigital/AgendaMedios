@@ -107,9 +107,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** alta mínima y completa, edición y gestion de filas relacionadas verdes; acciones de alta y edición visibles según rol (Administrador/Editor las ven, Visor no) y denegaciones de servidor que siguen respondiendo 403 y auditándose; exactamente un evento de fallo por operación; `READY_FOR_REVIEW`.
 
-## - [ ] T05 — Eliminación y protección de integridad
+## - [x] T05 — Eliminación y protección de integridad
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner (2026-12-10). `make check-prod && make verify` verdes: 359 pruebas, cobertura 96 %; eliminación solo POST exclusiva de Administrador, cascada de contactos/cuentas, captura preparada de `PROTECT` y auditoría persistente.
 - **Gate:** HUMANO — eliminación de datos.
 - **Dependencias:** T04 `COMPLETED`.
 - **allowed_files:**

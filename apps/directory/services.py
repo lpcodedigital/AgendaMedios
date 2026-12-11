@@ -9,6 +9,7 @@ incluye contactos, cuentas, correos, teléfonos ni números completos.
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
+from django.db.models import ProtectedError
 
 from apps.audit.models import AuditEvent
 from apps.audit.services import record_failure, record_success
@@ -17,6 +18,17 @@ from .models import DirectoryBankAccount, DirectoryContact, DirectoryEntry
 
 ADD_PERMISSION = "directory.add_directoryentry"
 CHANGE_PERMISSION = "directory.change_directoryentry"
+DELETE_PERMISSION = "directory.delete_directoryentry"
+
+
+class DirectoryDeletionBlocked(Exception):
+    """Se lanza cuando una relación ``PROTECT`` impide eliminar el registro.
+
+    En esta fase no existen pagos, pero la captura queda preparada para que la
+    feature ``04-pagos`` pueda bloquear la eliminación de registros con pagos
+    asociados sin cambiar el contrato de la vista.
+    """
+
 
 ENTRY_FIELDS = (
     "kind",
@@ -280,3 +292,76 @@ def update_entry(*, actor, entry, data=None, contacts=None, bank_accounts=None):
         raise
 
     return persisted
+
+
+def delete_entry(*, actor, entry):
+    """Elimina un registro y sus relaciones en una única transacción.
+
+    La eliminación es exclusiva del permiso ``delete_directoryentry``. Los
+    contactos y cuentas se eliminan en cascada; el evento de auditoría y el
+    folio permanecen porque la auditoría guarda el folio como texto y no una
+    clave foránea al registro. Las relaciones ``PROTECT`` futuras (por ejemplo
+    pagos) se capturan y se convierten en un error de negocio.
+    """
+    action = AuditEvent.Action.DELETE_DIRECTORY
+
+    if not _is_persisted_user(actor):
+        _audit_failure(
+            actor=None,
+            action=action,
+            target_id=_target_id(entry),
+            description="Eliminación de Directorio sin actor autenticado",
+        )
+        raise PermissionDenied("Se requiere un usuario autenticado.")
+
+    if entry is None or getattr(entry, "pk", None) is None:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            description="Eliminación de Directorio rechazada",
+        )
+        raise ValueError("entry debe ser un registro persistido.")
+
+    if not actor.has_perm(DELETE_PERMISSION):
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=_target_id(entry),
+            description="Eliminación de Directorio denegada",
+        )
+        raise PermissionDenied("No tiene permiso para eliminar registros de Directorio.")
+
+    entry_id = entry.pk
+    target_id = _target_id(entry)
+
+    try:
+        with transaction.atomic():
+            persisted = DirectoryEntry.objects.select_for_update().get(pk=entry_id)
+            target_id = persisted.folio or target_id
+            persisted.delete()
+            _audit_success(
+                actor=actor,
+                action=action,
+                target_id=target_id,
+                description="Eliminación de registro de Directorio",
+            )
+    except ProtectedError as exc:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=target_id,
+            description="Eliminación de Directorio bloqueada por relaciones protegidas",
+        )
+        raise DirectoryDeletionBlocked(
+            "El registro tiene pagos u otras relaciones protegidas y no puede eliminarse."
+        ) from exc
+    except Exception:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=target_id,
+            description="Eliminación de Directorio rechazada",
+        )
+        raise
+
+    return target_id

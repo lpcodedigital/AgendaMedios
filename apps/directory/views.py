@@ -25,7 +25,13 @@ from .forms import (
 )
 from .models import DirectoryEntry, Municipality
 from .selectors import filter_entries, get_entry_detail, paginate_entries
-from .services import ADD_PERMISSION, CHANGE_PERMISSION
+from .services import (
+    ADD_PERMISSION,
+    CHANGE_PERMISSION,
+    DELETE_PERMISSION,
+    DirectoryDeletionBlocked,
+    delete_entry,
+)
 
 VIEW_PERMISSION = "directory.view_directoryentry"
 
@@ -322,3 +328,38 @@ def entry_edit(request, entry_id):
         contact_formset=contact_formset,
         bank_account_formset=bank_account_formset,
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def entry_delete(request, entry_id):
+    """Confirmación GET y eliminación POST exclusiva de administradores.
+
+    La confirmación no elimina nada: solo el POST invoca el servicio
+    transaccional, que exige ``delete_directoryentry``, borra contactos y
+    cuentas en cascada y conserva el folio en la auditoría. Si una relación
+    protegida impide el borrado, el servicio devuelve un error de negocio.
+    """
+    _require_write_permission(
+        request,
+        permission=DELETE_PERMISSION,
+        action=AuditEvent.Action.DELETE_DIRECTORY,
+        description="Eliminación de Directorio denegada",
+        target_id=entry_id,
+    )
+    entry = _get_entry_or_404(request, entry_id, action=AuditEvent.Action.DELETE_DIRECTORY)
+
+    if request.method == "POST":
+        try:
+            delete_entry(actor=request.user, entry=entry)
+        except DirectoryDeletionBlocked as error:
+            messages.error(request, str(error))
+            return render(request, "directory/delete_confirm.html", {"entry": entry})
+        except ValidationError as error:
+            messages.error(request, _validation_message(error))
+            return render(request, "directory/delete_confirm.html", {"entry": entry})
+        else:
+            messages.success(request, "Registro eliminado correctamente.")
+            return redirect("directory:list")
+
+    return render(request, "directory/delete_confirm.html", {"entry": entry})
