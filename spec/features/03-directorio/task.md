@@ -140,9 +140,9 @@
 - **Verify:** `make smoke && make verify && make check-prod`.
 - **Cierre esperado:** todas las verificaciones verdes, sin datos residuales ni secretos; `READY_FOR_REVIEW`.
 
-## - [ ] T07 — Auditoría independiente de cierre
+## - [x] T07 — Auditoría independiente de cierre
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente, sin modificar archivos durante la revisión, y aprobación explícita del Product Owner el 2026-12-10. Evidencia de cierre: CA-01 a CA-14 auditados; `make smoke && make verify && make check-prod` verdes (369 pruebas, cobertura 96 %, humo de Directorio con 6 pruebas verdes); sin secretos, residuos ni archivos fuera de `allowed_files`.
 - **Gate:** HUMANO — revisión y cierre de feature.
 - **Dependencias:** T06 `COMPLETED`.
 - **Responsable:** Reviewer, en contexto independiente y sin permisos de escritura.

@@ -1100,3 +1100,24 @@
 - Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
 - Sincronización de estado aprobada por el Product Owner en la misma instrucción: `AGENTS.md` declara T01 a T06 `COMPLETED` y T07 pendiente; `spec/constitution/roadmap.md` actualiza la fase 3 a «T01 a T06 completadas; T07 pendiente» y añade su registro de cambios fechado; `README.md` refleja el cierre de T06 y el pendiente de T07.
 - Alcance: no se abrió T07, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T07 aprobada y feature 03-directorio cerrada
+
+- Rol: Lead Planner; cierre de T07 y de la feature `03-directorio` con el veredicto `APPROVED` del Reviewer independiente y aprobación explícita del Product Owner comunicados el 2026-12-10 («este fue el veredicto del reviewer: ... APPROVED ... cierra la task y sincroniza»). La sesión independiente de revisión se ejecutó fuera de esta sesión; no se invocaron subagentes.
+- Veredicto registrado: `APPROVED` para T07 (auditoría independiente de cierre). El Reviewer declaró que no modificó archivos durante la revisión y habilitó el cierre de T07 y de la feature.
+- Aprobación del Product Owner: cierre de T07 y de la feature `03-directorio` instruido expresamente el 2026-12-10.
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes):
+  - `progress/current-task.json` es JSON válido y apuntaba a T07 en `IN_PROGRESS` con `responsable: Reviewer` y `allowed_files: []`.
+  - `git status --porcelain` solo mostraba los archivos de estado de la apertura de T07 (`progress/current-task.json` y el estado en `task.md`); el Reviewer no dejó archivos modificados (sus `allowed_files` son `[]`).
+  - `git diff --check` sin errores; búsqueda estática de patrones de claves y secretos en los archivos de estado sin coincidencias.
+  - `spec.md` conserva su estado `APROBADO`; `plan.md` y `task.md` su autorización; los criterios CA-01 a CA-14 existen en la especificación; T01 a T06 figuran `COMPLETED`.
+  - Evidencia de verificación vigente: la registrada al cierre de T06 (`make smoke && make verify && make check-prod` verdes, 369 pruebas aprobadas, cobertura 96 %, humo de Directorio con 6 pruebas verdes); no se reejecutaron operaciones mutantes.
+- Cambios:
+  - `task.md`: T07 pasa a `COMPLETED` con checkbox marcado.
+  - `progress/current-task.json`: queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+  - `AGENTS.md`: declara `01-base-proyecto`, `02-usuarios-seguridad` y `03-directorio` `COMPLETED`, sin feature activa ni tarea abierta, y la fase 4 (`04-pagos`) pendiente de especificación y aprobación.
+  - `spec/constitution/roadmap.md`: la fila de la fase 3 pasa de «EN EJECUCIÓN — T01 a T06 completadas; T07 pendiente» a «COMPLETADA — T01 a T07 completadas; veredicto `APPROVED` y aprobación del Product Owner (2026-12-10)»; se añade el registro de cambios fechado que identifica el texto reemplazado.
+  - `README.md`: «Estado actual» refleja las tres features completadas y auditadas, el cierre de T07 y la ausencia de feature activa; la lista de documentación identifica la feature 03 como completada y auditada.
+- Resultado: T07 marcada `COMPLETED`; la feature `03-directorio` queda `COMPLETED`; el puntero queda `IDLE`, sin tarea activa.
+- Pendiente: la fase 4 (`04-pagos`) requiere especificación y aprobación explícita del Product Owner antes de generar `plan.md`, `task.md` o código de producto.
+- Alcance: no se abrió una nueva feature, no se modificó código de producto, no se reejecutaron operaciones mutantes, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
