@@ -154,9 +154,9 @@
 - **Verify:** `make smoke && make verify && make check-prod`.
 - **Cierre esperado:** todas las verificaciones verdes, sin archivos huérfanos, secretos ni datos residuales; `READY_FOR_REVIEW`.
 
-## - [ ] T08 — Auditoría independiente de cierre
+## - [x] T08 — Auditoría independiente de cierre
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — auditoría de CA-01 a CA-16, snapshot, permisos, archivos, descargas, eliminación, integridad del Directorio, migraciones, secretos y `allowed_files` completada; veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner del gate HUMANO de revisión y cierre de feature el 2026-12-11. La feature `04-pagos` queda cerrada.
 - **Gate:** HUMANO — revisión y cierre de feature.
 - **Dependencias:** T07 `COMPLETED`.
 - **Responsable:** Reviewer, en contexto independiente y sin permisos de escritura.
