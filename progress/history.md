@@ -1068,3 +1068,35 @@
 - Sincronización: `AGENTS.md` y `README.md` pasan a reflejar que T06 está autorizada y pendiente de apertura en una sesión Worker.
 - Próximo paso: el Product Owner abre una sesión Worker independiente que ejecute `/start-task` para marcar T06 `IN_PROGRESS` y fijar sus `allowed_files`.
 - Alcance: no se marcó T06 `IN_PROGRESS`, no se implementó código de producto, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T06 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — integración, migraciones y datos.
+- Alcance: humo de integración aislado de Directorio, integración en el humo integral, documentación y comprobaciones estructurales de la puerta. Todos los cambios quedaron dentro de `allowed_files` de T06.
+- Archivos:
+  - `tests/smoke/test_directory.py` (nuevo): humo con credenciales desechables para catálogo de 106 municipios, matriz de permisos por rol y denegaciones auditadas, alta con contactos/cuentas y folio, búsqueda general y filtros combinables con paginación de 25, edición de relaciones conservando folio y creador, eliminación solo POST con cascada y auditoría persistente, y ausencia de números de tarjeta/cuenta/clave, teléfonos, correos y contraseñas en auditoría.
+  - `scripts/smoke.sh`: nueva sección «Humo de Directorio» en el entorno testing aislado, previa migración y sin eliminar volúmenes; encabezado actualizado.
+  - `Makefile`: descripción del objetivo `smoke` ampliada con seguridad y Directorio.
+  - `tests/smoke/test_verify_controls.py`: comprobaciones de que el humo integral ejecuta el humo de Directorio en testing, migra antes, usa credenciales desechables y cubre catálogo, permisos, alta, búsqueda, edición, relaciones, eliminación y auditoría.
+  - `README.md`: estado de T06 y nueva sección de Directorio (rutas, permisos, auditoría, catálogo y eliminación), más la descripción del humo.
+- Context7: documentación Django 5.2 sobre `Client.login()`, `reverse()`, formularios inline y `ManagementForm` (`TOTAL_FORMS`, `INITIAL_FORMS`, `MIN_NUM_FORMS`, `MAX_NUM_FORMS`), y pytest-django sobre `pytest.mark.django_db` con rollback por prueba y recreación de la base de pruebas.
+- Verify ejecutado: `make smoke && make verify && make check-prod`.
+- Resultado `make smoke` (verde): salud, persistencia, aislamiento, production, dependencias, humo de seguridad (8 pruebas), humo de Directorio (6 pruebas) y autoprueba de la puerta con `F401` revertida; limpieza sin `down -v` ni residuos.
+- Resultado `make verify` (verde): Ruff lint/format sin hallazgos (122 archivos); Django checks sin incidencias; `makemigrations --check` y `migrate --check` sin cambios; **369 pruebas aprobadas** (10 nuevas); cobertura **96 %**; `pip check` correcto; `pip-audit` sobre `requirements/testing.lock` con **no known vulnerabilities**.
+- Resultado `make check-prod` (verde): modelo Compose production válido; imagen production construida y `collectstatic` copió 8 estáticos; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Evidencia de humo de Directorio: 6 pruebas verdes que cubren catálogo, permisos, alta con contactos/cuentas, búsqueda/filtros/paginación, edición de relaciones, eliminación con cascada y auditoría sin datos sensibles; el entorno testing permanece aislado y no se afectan datos de development.
+- Residuos: `apps/core/_verify_gate_tmp.py` no existe; no se eliminaron volúmenes ni quedaron datos de prueba persistentes.
+- Incidencias y autocorrección: dos ajustes de formato detectados por Ruff dentro de `tests/smoke/test_directory.py` (una línea de 102 caracteres y una expresión multilínea), corregidos en el primer ciclo sin cambios de alcance.
+- Desviaciones: ninguna. No se modificaron `spec.md`, `plan.md`, constitución, `AGENTS.md` ni secretos; no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+- Estado resultante: T06 `READY_FOR_REVIEW` con checkbox marcado; `progress/current-task.json` con `estado: READY_FOR_REVIEW`, `tarea_activa: T06`, `responsable: Worker` y los cinco `allowed_files`. Pendiente de sesión independiente de Reviewer (T07) y aprobación del gate humano de integración, migraciones y datos; la feature no se cierra.
+
+## 2026-12-10 — T06 revisada y cerrada
+
+- Rol: Lead Planner; veredicto `APPROVED` emitido por la sesión independiente de Reviewer y aprobación explícita del Product Owner comunicados el 2026-12-10 («el reviewer terminó y su veredicto fue approved, cierra esta task y sincroniza los archivos necesarios»). La revisión se ejecutó fuera de esta sesión; no se invocaron subagentes ni se repitieron operaciones mutantes.
+- Veredicto registrado: `APPROVED` para T06 — la implementación cumple el entregable y los criterios aplicables, respeta `allowed_files`, no introduce regresiones ni secretos, y la puerta de calidad (`make smoke && make verify && make check-prod`) está verde.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make smoke && make verify && make check-prod` verdes; humo de Directorio con 6 pruebas verdes; 369 pruebas aprobadas (10 nuevas), cobertura 96 %, Ruff lint/format sin hallazgos (122 archivos), Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS); ausencia del archivo temporal `apps/core/_verify_gate_tmp.py` y de datos residuales del humo.
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): `git status --porcelain` muestra únicamente los archivos de producto de T06 (`Makefile`, `README.md`, `scripts/smoke.sh`, `tests/smoke/test_verify_controls.py`, `tests/smoke/test_directory.py`) dentro de `allowed_files`, más los archivos de progreso y estado; `progress/current-task.json` validado con `python3 -m json.tool`; `git diff --check` sin errores.
+- Aprobación del Product Owner: cierre de T06 y su gate humano de integración, migraciones y datos aprobados expresamente el 2026-12-10.
+- Resultado: T06 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+- Sincronización de estado aprobada por el Product Owner en la misma instrucción: `AGENTS.md` declara T01 a T06 `COMPLETED` y T07 pendiente; `spec/constitution/roadmap.md` actualiza la fase 3 a «T01 a T06 completadas; T07 pendiente» y añade su registro de cambios fechado; `README.md` refleja el cierre de T06 y el pendiente de T07.
+- Alcance: no se abrió T07, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
