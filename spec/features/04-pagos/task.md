@@ -44,9 +44,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** esquema limpio, snapshot e integridad protegidos y permisos correctos; `READY_FOR_REVIEW`.
 
-## - [ ] T02 — Servicios, formularios y duplicidad
+## - [x] T02 — Servicios, formularios y duplicidad
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` confirmatorio del Reviewer independiente y aprobación del Product Owner el 2026-12-10; gate AUTO cerrado por el Worker tras `make check-prod && make verify` verdes (465 pruebas, cobertura 96 %; `apps/payments/services.py`, `forms.py` y `models.py` al 100 %).
 - **Gate:** AUTO si todas las verificaciones están verdes.
 - **Dependencias:** T01 `COMPLETED`.
 - **allowed_files:**
