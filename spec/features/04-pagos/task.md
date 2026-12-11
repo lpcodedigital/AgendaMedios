@@ -78,9 +78,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** evidencias seguras, límites y ciclo de archivos verdes; `READY_FOR_REVIEW`.
 
-## - [ ] T04 — Listado, detalle, filtros y descarga autenticada
+## - [x] T04 — Listado, detalle, filtros y descarga autenticada
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — implementada y verificada por el Worker el 2026-12-11; `make check-prod && make verify` verdes (545 pruebas, cobertura 97 %; `apps/payments/selectors.py` 94 %, `views.py` 97 %, `urls.py` 100 %). Gate AUTO cerrado tras la verificación integral.
 - **Gate:** AUTO si todas las verificaciones están verdes.
 - **Dependencias:** T03 `COMPLETED`.
 - **allowed_files:**
