@@ -128,3 +128,14 @@ def test_event_string_representation():
     event = create_event()
 
     assert str(event) == "LOGIN AUTHENTICATION (SUCCESS)"
+
+
+def test_payments_actions_and_module_are_registered():
+    assert {
+        "CREATE_PAYMENT",
+        "UPDATE_PAYMENT",
+        "DELETE_PAYMENT",
+        "VIEW_PAYMENT",
+        "DOWNLOAD_PAYMENT_EVIDENCE",
+    } <= set(AuditEvent.Action.values)
+    assert "PAYMENTS" in AuditEvent.Module.values

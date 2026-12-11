@@ -40,12 +40,21 @@ class AuditEvent(models.Model):
         UPDATE_DIRECTORY = "UPDATE_DIRECTORY", "Edición en Directorio"
         DELETE_DIRECTORY = "DELETE_DIRECTORY", "Eliminación en Directorio"
         VIEW_DIRECTORY = "VIEW_DIRECTORY", "Consulta de Directorio"
+        CREATE_PAYMENT = "CREATE_PAYMENT", "Alta de pago"
+        UPDATE_PAYMENT = "UPDATE_PAYMENT", "Edición de pago"
+        DELETE_PAYMENT = "DELETE_PAYMENT", "Eliminación de pago"
+        VIEW_PAYMENT = "VIEW_PAYMENT", "Consulta de pago"
+        DOWNLOAD_PAYMENT_EVIDENCE = (
+            "DOWNLOAD_PAYMENT_EVIDENCE",
+            "Descarga de evidencia de pago",
+        )
 
     class Module(models.TextChoices):
         AUTHENTICATION = "AUTHENTICATION", "Autenticación"
         ACCOUNTS = "ACCOUNTS", "Usuarios"
         AUDIT = "AUDIT", "Auditoría"
         DIRECTORY = "DIRECTORY", "Directorio"
+        PAYMENTS = "PAYMENTS", "Pagos"
 
     class Result(models.TextChoices):
         SUCCESS = "SUCCESS", "Éxito"

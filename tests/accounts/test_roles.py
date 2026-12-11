@@ -30,14 +30,21 @@ def test_administrator_permissions_are_exact():
         ("directory", "add_directoryentry"),
         ("directory", "change_directoryentry"),
         ("directory", "delete_directoryentry"),
+        ("payments", "view_payment"),
+        ("payments", "add_payment"),
+        ("payments", "change_payment"),
+        ("payments", "delete_payment"),
     }
 
 
 @pytest.mark.django_db
-def test_editor_and_visor_have_only_directory_permissions():
+def test_editor_and_visor_have_only_operational_permissions():
     for role_name in (roles.EDITOR, roles.VISOR):
         permissions = Group.objects.get(name=role_name).permissions
-        assert set(permissions.values_list("content_type__app_label", flat=True)) == {"directory"}
+        assert set(permissions.values_list("content_type__app_label", flat=True)) == {
+            "directory",
+            "payments",
+        }
         assert not permissions.filter(content_type__app_label__in=["accounts", "audit"]).exists()
 
 
@@ -47,7 +54,7 @@ def test_sync_is_idempotent():
     roles.sync_role_groups()
 
     assert Group.objects.filter(name__in=roles.ROLE_NAMES).count() == 3
-    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 6
+    assert Group.objects.get(name=roles.ADMINISTRADOR).permissions.count() == 10
 
 
 @pytest.mark.django_db
@@ -62,7 +69,7 @@ def test_sync_removes_stale_permissions():
     roles.sync_role_groups()
 
     assert not editor.permissions.filter(content_type__app_label="accounts").exists()
-    assert editor.permissions.count() == 3
+    assert editor.permissions.count() == 6
 
 
 @pytest.mark.django_db
@@ -73,6 +80,7 @@ def test_role_permissions_are_inherited_by_group_members(make_user):
     assert user.has_perm("accounts.manage_users")
     assert user.has_perm("audit.view_audit")
     assert user.has_perm("directory.delete_directoryentry")
+    assert user.has_perm("payments.delete_payment")
 
 
 @pytest.mark.django_db
@@ -83,6 +91,7 @@ def test_editor_and_visor_do_not_inherit_administrative_permissions(make_user):
 
         assert not user.has_perm("accounts.manage_users")
         assert not user.has_perm("audit.view_audit")
+        assert not user.has_perm("payments.delete_payment")
 
 
 @pytest.mark.django_db

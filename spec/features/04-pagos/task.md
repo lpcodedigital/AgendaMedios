@@ -18,9 +18,9 @@
 
 ---
 
-## - [ ] T01 — Modelos, snapshot, evidencias, permisos y auditoría
+## - [x] T01 — Modelos, snapshot, evidencias, permisos y auditoría
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — implementada y verificada por el Worker el 2026-12-10; `make check-prod && make verify` verdes (405 pruebas, cobertura 96 %). Veredicto `APPROVED` del Reviewer independiente y cierre del gate humano (esquema, snapshot, permisos y migraciones) aprobados por el Product Owner el 2026-12-10.
 - **Gate:** HUMANO — esquema de pagos, snapshot, permisos y migraciones.
 - **Dependencias:** especificación y plan autorizados.
 - **allowed_files:**
