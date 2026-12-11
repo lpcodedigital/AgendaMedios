@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if mode == "create" %}Nuevo registro{% else %}Editar registro{% endif %} — Directorio
+{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-secondary">Directorio</span>
+        {% if mode == "edit" and entry.folio %}
+          <span class="badge bg-dark font-monospace">{{ entry.folio }}</span>
+        {% endif %}
+      </div>
+      <h1 class="h3 mb-1">
+        {% if mode == "create" %}Nuevo registro{% else %}Editar registro{% endif %}
+      </h1>
+      <p class="text-muted mb-0">
+        {% if mode == "create" %}
+          Capture los datos del reportero o medio. Solo el nombre y el tipo son obligatorios.
+        {% else %}
+          Actualice los datos permitidos. El folio y la trazabilidad no son editables.
+        {% endif %}
+      </p>
+    </div>
+    <a
+      href="{% if mode == 'edit' %}{% url 'directory:detail' entry.pk %}{% else %}{% url 'directory:list' %}{% endif %}"
+      class="btn btn-outline-secondary"
+    >
+      Cancelar
+    </a>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Datos generales</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label for="{{ form.kind.id_for_label }}" class="form-label">{{ form.kind.label }}</label>
+            {{ form.kind }}
+            {% for error in form.kind.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-8">
+            <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="{{ form.medium.id_for_label }}" class="form-label">{{ form.medium.label }}</label>
+            {{ form.medium }}
+            {% for error in form.medium.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="{{ form.medium_type.id_for_label }}" class="form-label">
+              {{ form.medium_type.label }}
+            </label>
+            {{ form.medium_type }}
+            {% for error in form.medium_type.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="{{ form.responsible.id_for_label }}" class="form-label">
+              {{ form.responsible.label }}
+            </label>
+            {{ form.responsible }}
+            {% for error in form.responsible.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="{{ form.agreed_amount.id_for_label }}" class="form-label">
+              {{ form.agreed_amount.label }}
+            </label>
+            {{ form.agreed_amount }}
+            {% for error in form.agreed_amount.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">Ubicación</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="{{ form.municipality.id_for_label }}" class="form-label">
+              {{ form.municipality.label }}
+            </label>
+            {{ form.municipality }}
+            {% for error in form.municipality.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="{{ form.locality.id_for_label }}" class="form-label">
+              {{ form.locality.label }}
+            </label>
+            {{ form.locality }}
+            {% for error in form.locality.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% include "directory/_contact_formset.html" with formset=contact_formset %}
+    {% include "directory/_bank_account_formset.html" with formset=bank_account_formset %}
+
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary">
+        {% if mode == "create" %}Crear registro{% else %}Guardar cambios{% endif %}
+      </button>
+      <a
+        href="{% if mode == 'edit' %}{% url 'directory:detail' entry.pk %}{% else %}{% url 'directory:list' %}{% endif %}"
+        class="btn btn-outline-secondary"
+      >
+        Cancelar
+      </a>
+    </div>
+  </form>
+
+  <script src="{% static 'directory/formset.js' %}" defer></script>
+{% endblock %}
