@@ -125,6 +125,14 @@
                       Editar
                     </a>
                   {% endif %}
+                  {% if perms.directory.delete_directoryentry %}
+                    <a
+                      href="{% url 'directory:delete' entry.pk %}"
+                      class="btn btn-outline-danger btn-sm"
+                    >
+                      Eliminar
+                    </a>
+                  {% endif %}
                 </div>
               </td>
             </tr>

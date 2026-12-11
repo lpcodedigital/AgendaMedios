@@ -1025,3 +1025,46 @@
 - Sincronización de estado: `AGENTS.md` declara T01 a T04 `COMPLETED` y T05 pendiente; `spec/constitution/roadmap.md` actualiza la fase 3 a «T01 a T04 completadas; T05 pendiente» y añade su registro de cambios fechado; `README.md` refleja el cierre de T04 y el pendiente de T05.
 - Siguiente paso: T05 (eliminación y protección de integridad), gate HUMANO, permanece `TODO`; requiere apertura en una sesión Worker y aprobación del Product Owner.
 - Alcance: solo texto de estado y progreso; no se modificó código de producto, modelos, migraciones, `spec.md`, `plan.md`, misión ni stack. El roadmap solo cambió el estado de la fase 3 y su registro de cambios. No se solicitaron ni registraron secretos y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T05 implementada, verificada y lista para revisión
+
+- Rol: Worker (`deepseek/deepseek-flash`); gate HUMANO — eliminación de datos.
+- Alcance: eliminación física exclusiva de Administrador, mediante confirmación GET y ejecución solo POST; borrado en cascada de contactos y cuentas; captura preparada de relaciones `PROTECT` para Pagos; auditoría persistente del folio por separado de la fila eliminada. Todos los cambios de producto quedaron dentro de `allowed_files` de T05.
+- Archivos modificados: `apps/directory/services.py` (constante `DELETE_PERMISSION`, excepción `DirectoryDeletionBlocked` y servicio transaccional `delete_entry`), `apps/directory/views.py` (vista `entry_delete` con permiso de servidor, 404 auditado y manejo del error de negocio), `apps/directory/urls.py` (ruta `directory:delete`), `templates/directory/list.html` y `templates/directory/detail.html` (acción «Eliminar» condicionada por `perms.directory.delete_directoryentry`).
+- Archivos creados: `templates/directory/delete_confirm.html` (confirmación explícita con CSRF, advertencia de cascada y cancelación) y las pruebas `tests/directory/test_delete_service.py` (7 casos) y `tests/directory/test_views_delete.py` (10 casos).
+- Entregable:
+  - `delete_entry` exige actor autenticado, registro persistido y `delete_directoryentry`; en una transacción bloquea la fila, elimina el registro y audita el folio. Los contactos y cuentas se eliminan por `CASCADE`; el evento y el folio permanecen porque `target_id` es texto.
+  - `ProtectedError` se captura y se convierte en `DirectoryDeletionBlocked` con evento `FAILURE`, dejando preparada la protección futura de Pagos sin cambiar el contrato de la vista.
+  - La vista solo borra en POST; el GET solo muestra la confirmación. Editor, Visor y usuarios sin rol reciben 403 auditado, y los identificadores inexistentes responden 404 auditado.
+  - La auditoría de eliminación no contiene números de tarjeta, cuenta, clave, teléfonos ni correos.
+- Context7: documentación Django 5.2 de `/websites/djangoproject_en` confirmó que `on_delete=CASCADE` elimina objetos relacionados, que `PROTECT` impide el borrado y que `django.db.models.ProtectedError` es la excepción capturable.
+- Verificación ejecutada:
+  - `docker compose -f compose.yaml -f compose.test.yaml run --rm web pytest -q --no-cov tests/directory/test_delete_service.py tests/directory/test_views_delete.py`: **17 pruebas aprobadas**.
+  - `ruff check apps/directory tests/directory && ruff format --check apps/directory tests/directory`: sin hallazgos.
+  - `make check-prod && make verify`: correcto. Production construida y validada con el único aviso conocido `security.W004` (HSTS pendiente de dominio/TLS); Ruff lint/format sin hallazgos; Django checks sin incidencias; `makemigrations --check` sin cambios; `migrate --check` sin pendientes; humo de seguridad 8 pruebas; **359 pruebas aprobadas** (17 nuevas); cobertura **96 %**; `pip check` correcto; `pip-audit` sin vulnerabilidades conocidas.
+  - `git diff --check` sin errores; `git status --porcelain` muestra únicamente los ocho archivos de T05 dentro de `allowed_files` y los archivos de progreso.
+- Incidencias y autocorrección (ciclo 1): Ruff detectó una línea de 101 caracteres en una firma de prueba y un formato pendiente en `services.py`; ambos se corrigieron dentro de `allowed_files`, sin ciclos adicionales.
+- Desviaciones: la protección contra relaciones protegidas se implementa capturando `ProtectedError`; no existe todavía un modelo de Pagos, por lo que su prueba efectiva se ejecuta con una condición `PROTECT` simulada y la comprobación real queda para `04-pagos`, según el plan. No se modificó `spec.md`, `plan.md`, constitución, `AGENTS.md` ni secretos; no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+- Estado resultante: T05 `READY_FOR_REVIEW` con checkbox marcado; `progress/current-task.json` con `estado: READY_FOR_REVIEW`, `tarea_activa: T05`, `responsable: Worker` y los ocho `allowed_files`. La tarea queda pendiente de sesión independiente de Reviewer y aprobación del gate humano de eliminación de datos; la feature no se cierra.
+
+## 2026-12-10 — T05 revisada y cerrada
+
+- Rol: Lead Planner; segundo cierre de una tarea `READY_FOR_REVIEW`, con veredicto `APPROVED` de la sesión independiente de Reviewer y aprobación explícita del Product Owner comunicada el 2026-12-10 («el reviewer dio como veredicto APPROVED, cierra la task actual y sincroniza»). La revisión se ejecutó fuera de esta sesión; no se invocaron subagentes ni se repitieron operaciones mutantes.
+- Veredicto registrado: `APPROVED` para T05 — la implementación cumple el entregable y los criterios aplicables, respeta `allowed_files`, no introduce regresiones ni secretos, y la puerta de calidad (`make check-prod && make verify`) está verde.
+- Evidencia considerada: la revisión independiente y la entrada anterior registran `make check-prod && make verify` verdes, 359 pruebas aprobadas (17 nuevas), cobertura 96 %, Ruff lint/format sin hallazgos, Django checks sin incidencias, `makemigrations --check` y `migrate --check` sin cambios pendientes, humo de seguridad con 8 pruebas, `pip check` correcto y `pip-audit` sin vulnerabilidades conocidas; `check --deploy` solo conserva el aviso conocido `security.W004` (HSTS pendiente de dominio/TLS).
+- Comprobación de cierre (solo lectura, sin repetir operaciones mutantes): `git status --porcelain` muestra únicamente los archivos de producto de T05 (`apps/directory/services.py`, `apps/directory/views.py`, `apps/directory/urls.py`, `templates/directory/list.html`, `templates/directory/detail.html`, `templates/directory/delete_confirm.html`, `tests/directory/test_delete_service.py`, `tests/directory/test_views_delete.py`) dentro de `allowed_files`, más los archivos de progreso y estado; `progress/current-task.json` es JSON válido; `git diff --check` sin errores.
+- Nota de proceso: el `task.md` declara para T05 `Gate: HUMANO` (eliminación de datos); el cierre contó con veredicto de Reviewer independiente y aprobación explícita del Product Owner.
+- Aprobación del Product Owner: cierre de T05 y su gate humano de eliminación de datos aprobados expresamente el 2026-12-10.
+- Resultado: T05 marcada `COMPLETED` con checkbox actualizado; `progress/current-task.json` queda `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas.
+- Sincronización de estado aprobada por el Product Owner en la misma instrucción: `AGENTS.md` declara T01 a T05 `COMPLETED` y T06 pendiente; `spec/constitution/roadmap.md` actualiza la fase 3 a «T01 a T05 completadas; T06 pendiente» y añade su registro de cambios fechado; `README.md` refleja el cierre de T05 y el pendiente de T06.
+- Alcance: no se abrió T06, no se modificó código de producto, no se repitieron operaciones mutantes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — T06 autorizada para apertura
+
+- Rol: Lead Planner; autorización del Product Owner comunicada el 2026-12-10 («autorizo la apertura de la siguiente task»).
+- Decisión registrada: se autoriza la apertura de T06 «Integración, humo y documentación» de la feature `03-directorio`, gate HUMANO, con `allowed_files` (`scripts/smoke.sh`, `Makefile`, `README.md`, `tests/smoke/test_directory.py`, `tests/smoke/test_verify_controls.py`), entregable y `Verify` (`make smoke && make verify && make check-prod`) según `task.md`.
+- Responsable y procedimiento: T06 pertenece al Worker. Conforme a `/start-task` §6 y a la separación de roles de `AGENTS.md`, la apertura (`/start-task`) debe ejecutarse en una sesión Worker independiente; el Lead Planner no abre tareas del Worker ni implementa código de producto.
+- Estado del puntero: `progress/current-task.json` permanece `IDLE`, con `tarea_activa: null`, `responsable: null` y `allowed_files` vacío, conservando la feature `03-directorio` y sus rutas, hasta que la sesión Worker ejecute `/start-task`.
+- Sincronización: `AGENTS.md` y `README.md` pasan a reflejar que T06 está autorizada y pendiente de apertura en una sesión Worker.
+- Próximo paso: el Product Owner abre una sesión Worker independiente que ejecute `/start-task` para marcar T06 `IN_PROGRESS` y fijar sus `allowed_files`.
+- Alcance: no se marcó T06 `IN_PROGRESS`, no se implementó código de producto, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.

@@ -16,6 +16,11 @@
       {% if perms.directory.change_directoryentry %}
         <a href="{% url 'directory:edit' entry.pk %}" class="btn btn-primary">Editar</a>
       {% endif %}
+      {% if perms.directory.delete_directoryentry %}
+        <a href="{% url 'directory:delete' entry.pk %}" class="btn btn-outline-danger">
+          Eliminar
+        </a>
+      {% endif %}
       <a href="{% url 'directory:list' %}" class="btn btn-outline-secondary">
         Volver al listado
       </a>

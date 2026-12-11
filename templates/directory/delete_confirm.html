@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar {{ entry.folio }} — Directorio{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Eliminar registro</h1>
+      <p class="text-muted mb-0">Esta acción no se puede deshacer.</p>
+    </div>
+    <a href="{% url 'directory:detail' entry.pk %}" class="btn btn-outline-secondary">
+      Volver al detalle
+    </a>
+  </div>
+
+  <div class="card border-danger shadow-sm">
+    <div class="card-header bg-danger text-white">Confirmación de eliminación</div>
+    <div class="card-body">
+      <p class="mb-3">
+        ¿Confirma la eliminación del registro
+        <span class="badge bg-secondary font-monospace">{{ entry.folio }}</span>
+        «{{ entry.name }}»?
+      </p>
+      <div class="alert alert-warning mb-4" role="alert">
+        Se eliminarán también sus contactos y cuentas bancarias asociados. El
+        evento de auditoría y el folio se conservarán. Este registro no podrá
+        recuperarse.
+      </div>
+
+      <form method="post" action="{% url 'directory:delete' entry.pk %}" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Eliminar definitivamente</button>
+        <a href="{% url 'directory:detail' entry.pk %}" class="btn btn-outline-secondary">
+          Cancelar
+        </a>
+      </form>
+    </div>
+  </div>
+{% endblock %}
