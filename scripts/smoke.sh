@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Humo integral de AgendaMedios (T07).
 #
-# Comprueba salud, persistencia, aislamiento, seguridad, Directorio, production
-# y dependencias sin eliminar volúmenes ni dejar datos residuales. Los humos de
-# seguridad y de Directorio usan credenciales desechables en el entorno testing
-# aislado. La autoprueba de la puerta introduce una infracción temporal en un
-# archivo permitido, comprueba que scripts/verify.sh falla y la revierte
-# inmediatamente.
+# Comprueba salud, persistencia, aislamiento, seguridad, Directorio, Pagos,
+# production y dependencias sin eliminar volúmenes ni dejar datos residuales.
+# Los humos de seguridad, Directorio y Pagos usan credenciales desechables en el
+# entorno testing aislado. La autoprueba de la puerta introduce una infracción
+# temporal en un archivo permitido, comprueba que scripts/verify.sh falla y la
+# revierte inmediatamente.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -155,6 +155,12 @@ echo "== Humo de Directorio (catálogo, permisos, alta, búsqueda, edición, rel
 "${COMPOSE_TEST[@]}" run --rm --no-deps -T web sh -c \
     "python manage.py migrate --noinput && pytest -q --no-cov tests/smoke/test_directory.py"
 echo "OK: el humo de Directorio verificó catálogo, permisos, escrituras, búsqueda y auditoría."
+
+echo "== Humo de Pagos (snapshot, duplicidad, permisos, evidencias, descarga privada, eliminación y bloqueo del Directorio) =="
+"${COMPOSE_TEST[@]}" up -d --wait db
+"${COMPOSE_TEST[@]}" run --rm --no-deps -T web sh -c \
+    "python manage.py migrate --noinput && pytest -q --no-cov tests/smoke/test_payments.py"
+echo "OK: el humo de Pagos verificó snapshot, permisos, archivos y protección del Directorio."
 
 echo "== Autoprueba de la puerta (CA-06) =="
 cat > "$TMP_GATE_FILE" <<'PY'
