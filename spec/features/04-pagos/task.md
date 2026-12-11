@@ -139,9 +139,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** permisos, eliminación, archivos y protección del Directorio verdes; `READY_FOR_REVIEW`.
 
-## - [ ] T07 — Integración, humo y documentación
+## - [x] T07 — Integración, humo y documentación
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — implementada y verificada el 2026-12-11; `make smoke && make verify && make check-prod` verdes (604 pruebas, cobertura 96 %; humo de Pagos con 7 pruebas verdes). Cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner del gate HUMANO de integración, archivos y datos (2026-12-11).
 - **Gate:** HUMANO — integración, archivos y datos.
 - **Dependencias:** T06 `COMPLETED`.
 - **allowed_files:**
