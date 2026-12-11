@@ -6,11 +6,24 @@ from decimal import Decimal
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.files.storage import default_storage
 from django.utils import timezone
+from django.utils.functional import empty
 
 from apps.accounts import roles
 from apps.directory.models import DirectoryEntry
 from apps.payments.models import Payment
+
+
+@pytest.fixture
+def media_root(settings, tmp_path):
+    """Aísla los archivos de evidencia en un directorio temporal."""
+    root = tmp_path / "media"
+    root.mkdir()
+    settings.MEDIA_ROOT = str(root)
+    # La instancia perezosa pudo haberse inicializado antes con otro MEDIA_ROOT.
+    default_storage._wrapped = empty
+    return root
 
 
 @pytest.fixture

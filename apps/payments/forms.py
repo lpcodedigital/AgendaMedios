@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from apps.directory.models import DirectoryEntry
 
+from .files import validate_evidence_files
 from .models import Payment
 from .services import (
     EDITABLE_FIELDS,
@@ -20,6 +21,38 @@ from .services import (
 )
 
 NOTES_MAX_LENGTH = 2000
+EVIDENCE_ACCEPT = ".jpg,.jpeg,.png,.pdf"
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    """Widget de selección múltiple de archivos."""
+
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    """Campo que valida una lista de archivos y la devuelve como lista."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault(
+            "widget",
+            MultipleFileInput(
+                attrs={
+                    "class": "form-control",
+                    "accept": EVIDENCE_ACCEPT,
+                    "multiple": True,
+                }
+            ),
+        )
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single_file_clean = super().clean
+        if isinstance(data, (list, tuple)):
+            files = [single_file_clean(item, initial) for item in data]
+        else:
+            files = [single_file_clean(data, initial)]
+        return [item for item in files if item is not None]
 
 
 class PaymentForm(forms.ModelForm):
@@ -87,8 +120,62 @@ class PaymentForm(forms.ModelForm):
         return amount
 
 
+class PaymentWithEvidenceForm(PaymentForm):
+    """Formulario de alta/edición que agrega la gestión de evidencias.
+
+    Se mantiene separado de ``PaymentForm`` para conservar el contrato del
+    formulario base ya probado. La validación de archivos se repite en los
+    servicios, que son la frontera de confianza real.
+    """
+
+    evidence_files = MultipleFileField(
+        required=False,
+        label="Evidencias",
+        help_text="Hasta 10 archivos JPG, PNG o PDF de máximo 15 MB cada uno.",
+    )
+    remove_evidence_ids = forms.MultipleChoiceField(
+        required=False,
+        label="Eliminar evidencias existentes",
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = []
+        if self.instance.pk is not None:
+            choices = [
+                (str(evidence.pk), evidence.original_name)
+                for evidence in self.instance.evidence_files.all()
+            ]
+        self.fields["remove_evidence_ids"].choices = choices
+
+    def clean(self):
+        cleaned_data = super().clean()
+        uploads = cleaned_data.get("evidence_files") or []
+        remove_ids = cleaned_data.get("remove_evidence_ids") or []
+        existing_count = self.instance.evidence_files.count() if self.instance.pk else 0
+        remaining = max(existing_count - len(remove_ids), 0)
+
+        try:
+            validate_evidence_files(uploads, existing_count=remaining)
+        except ValidationError as error:
+            messages = getattr(error, "message_dict", {}).get("evidence_files") or error.messages
+            for message in messages:
+                self.add_error("evidence_files", message)
+        return cleaned_data
+
+
 def _editable_data(form):
     return {field: form.cleaned_data.get(field) for field in EDITABLE_FIELDS}
+
+
+def _evidence_data(form):
+    data = {}
+    if "evidence_files" in form.cleaned_data:
+        data["evidence_files"] = form.cleaned_data.get("evidence_files") or []
+    if "remove_evidence_ids" in form.cleaned_data:
+        data["remove_evidence_ids"] = form.cleaned_data.get("remove_evidence_ids") or []
+    return data
 
 
 def save_payment_from_form(*, actor, form):
@@ -107,6 +194,7 @@ def save_payment_from_form(*, actor, form):
         data = {
             "directory_entry": form.cleaned_data.get("directory_entry"),
             **_editable_data(form),
+            **_evidence_data(form),
         }
         payment = create_payment(
             actor=actor,
@@ -117,7 +205,7 @@ def save_payment_from_form(*, actor, form):
         payment = update_payment(
             actor=actor,
             payment=form.instance,
-            data=_editable_data(form),
+            data={**_editable_data(form), **_evidence_data(form)},
             confirm_duplicate=confirm_duplicate,
         )
 

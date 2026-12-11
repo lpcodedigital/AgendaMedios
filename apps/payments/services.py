@@ -16,7 +16,8 @@ from django.db import transaction
 from apps.audit.models import AuditEvent
 from apps.audit.services import record_failure, record_success
 
-from .models import Payment
+from .files import delete_stored_files, validate_evidence_files
+from .models import Payment, PaymentEvidence
 
 VIEW_PERMISSION = "payments.view_payment"
 ADD_PERMISSION = "payments.add_payment"
@@ -108,6 +109,90 @@ def _normalize_editable_values(data, *, complete):
     return values
 
 
+def _evidence_uploads(data):
+    uploads = data.get("evidence_files") or []
+    if isinstance(uploads, (list, tuple)):
+        return list(uploads)
+    return [uploads]
+
+
+def _evidence_removal_ids(data):
+    values = data.get("remove_evidence_ids")
+    if values is None:
+        values = []
+    if isinstance(values, (str, int)):
+        values = [values]
+
+    ids = []
+    seen = set()
+    for value in values:
+        try:
+            pk = int(value)
+        except TypeError, ValueError:
+            raise ValidationError(
+                {"remove_evidence_ids": "La evidencia indicada no es válida."}
+            ) from None
+        if pk <= 0:
+            raise ValidationError({"remove_evidence_ids": "La evidencia indicada no es válida."})
+        if pk not in seen:
+            seen.add(pk)
+            ids.append(pk)
+    return ids
+
+
+def _evidences_for_removal(payment, evidence_ids):
+    """Devuelve las evidencias del pago, o falla si alguna no le pertenece."""
+    if not evidence_ids:
+        return []
+    evidences = list(payment.evidence_files.select_for_update().filter(pk__in=evidence_ids))
+    if len(evidences) != len(evidence_ids):
+        raise ValidationError({"remove_evidence_ids": "Alguna evidencia no pertenece a este pago."})
+    return evidences
+
+
+def _delete_evidence_rows(evidences):
+    """Elimina filas de evidencia y recopila sus archivos para borrado diferido."""
+    stored = []
+    for evidence in evidences:
+        if evidence.file and evidence.file.name:
+            stored.append((evidence.file.storage, evidence.file.name))
+        evidence.delete()
+    return stored
+
+
+def _persist_evidence(payment, validated, stored_files):
+    """Guarda el archivo y su fila; registra la ruta para limpieza en rollback."""
+    evidence = PaymentEvidence(
+        payment=payment,
+        original_name=validated.original_name,
+        content_type=validated.content_type,
+        size=validated.size,
+    )
+    validated.upload.seek(0)
+    evidence.file.save(validated.original_name, validated.upload, save=False)
+    stored_files.append((evidence.file.storage, evidence.file.name))
+    evidence.save()
+    return evidence
+
+
+def _cleanup_stored_files(stored_files):
+    if stored_files:
+        delete_stored_files(stored_files)
+
+
+def _schedule_file_deletion(stored_files, warnings):
+    """Elimina archivos físicos después del commit y agrega advertencias."""
+    if not stored_files:
+        return
+
+    def _delete_after_commit():
+        failures = delete_stored_files(stored_files)
+        if failures:
+            warnings.append(f"No se pudieron eliminar {failures} archivo(s) de evidencia.")
+
+    transaction.on_commit(_delete_after_commit)
+
+
 def _build_snapshot(directory_entry):
     """Copia folio, nombre, medio y tipo desde un registro persistido."""
     if not _is_persisted(directory_entry):
@@ -191,6 +276,7 @@ def create_payment(*, actor, data, confirm_duplicate=False):
         created_by=actor,
         updated_by=actor,
     )
+    stored_files = []
 
     try:
         with transaction.atomic():
@@ -203,7 +289,11 @@ def create_payment(*, actor, data, confirm_duplicate=False):
             if duplicate is not None and not confirm_duplicate:
                 raise DuplicatePaymentWarning(duplicate)
 
+            validated_files = validate_evidence_files(_evidence_uploads(data))
             payment.save()
+            for validated in validated_files:
+                _persist_evidence(payment, validated, stored_files)
+
             _audit_success(
                 actor=actor,
                 action=action,
@@ -211,6 +301,7 @@ def create_payment(*, actor, data, confirm_duplicate=False):
                 description="Alta de pago",
             )
     except DuplicatePaymentWarning as warning:
+        _cleanup_stored_files(stored_files)
         _audit_failure(
             actor=actor,
             action=action,
@@ -219,6 +310,7 @@ def create_payment(*, actor, data, confirm_duplicate=False):
         )
         raise
     except Exception:
+        _cleanup_stored_files(stored_files)
         _audit_failure(
             actor=actor,
             action=action,
@@ -231,11 +323,13 @@ def create_payment(*, actor, data, confirm_duplicate=False):
 
 
 def update_payment(*, actor, payment, data, confirm_duplicate=False):
-    """Actualiza monto, periodo, fecha y notas de un pago existente.
+    """Actualiza un pago existente y sus evidencias.
 
     El destinatario y su snapshot son inmutables: si ``data`` intenta cambiarlos
-    se rechaza la operación. La fila se bloquea con ``select_for_update`` y la
-    auditoría de fallo se registra fuera del bloque revertido.
+    se rechaza la operación. ``evidence_files`` agrega archivos validados y
+    ``remove_evidence_ids`` elimina evidencias del propio pago. La fila se
+    bloquea con ``select_for_update`` y la auditoría de fallo se registra fuera
+    del bloque revertido.
     """
     action = AuditEvent.Action.UPDATE_PAYMENT
 
@@ -282,6 +376,9 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
 
     editable_values = _normalize_editable_values(data, complete=False)
     persisted = None
+    stored_files = []
+    files_to_delete = []
+    deletion_warnings = []
 
     try:
         with transaction.atomic():
@@ -299,7 +396,19 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
             if duplicate is not None and not confirm_duplicate:
                 raise DuplicatePaymentWarning(duplicate)
 
+            removal_ids = _evidence_removal_ids(data)
+            evidences_to_remove = _evidences_for_removal(persisted, removal_ids)
+            remaining = persisted.evidence_files.count() - len(evidences_to_remove)
+            validated_files = validate_evidence_files(
+                _evidence_uploads(data),
+                existing_count=remaining,
+            )
+
             persisted.save()
+            files_to_delete = _delete_evidence_rows(evidences_to_remove)
+            for validated in validated_files:
+                _persist_evidence(persisted, validated, stored_files)
+
             _audit_success(
                 actor=actor,
                 action=action,
@@ -307,6 +416,7 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
                 description="Edición de pago",
             )
     except DuplicatePaymentWarning as warning:
+        _cleanup_stored_files(stored_files)
         _audit_failure(
             actor=actor,
             action=action,
@@ -315,6 +425,7 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
         )
         raise
     except Exception:
+        _cleanup_stored_files(stored_files)
         _audit_failure(
             actor=actor,
             action=action,
@@ -323,4 +434,73 @@ def update_payment(*, actor, payment, data, confirm_duplicate=False):
         )
         raise
 
+    _schedule_file_deletion(files_to_delete, deletion_warnings)
+    persisted.evidence_deletion_warnings = deletion_warnings
     return persisted
+
+
+def remove_payment_evidence(*, actor, evidence):
+    """Elimina una evidencia del pago y programa el borrado de su archivo.
+
+    Requiere permiso de edición. La fila se elimina dentro de una transacción y
+    el archivo físico se borra con ``transaction.on_commit``. Devuelve la lista
+    de advertencias; si el borrado físico falla se agrega un aviso sin afirmar
+    que la operación fue completamente exitosa.
+    """
+    action = AuditEvent.Action.UPDATE_PAYMENT
+
+    if not _is_persisted_user(actor):
+        _audit_failure(
+            actor=None,
+            action=action,
+            description="Eliminación de evidencia sin actor autenticado",
+        )
+        raise PermissionDenied("Se requiere un usuario autenticado.")
+
+    if not _is_persisted(evidence):
+        _audit_failure(
+            actor=actor,
+            action=action,
+            description="Eliminación de evidencia rechazada",
+        )
+        raise ValueError("evidence debe ser una evidencia persistida.")
+
+    payment_id = evidence.payment_id
+
+    if not actor.has_perm(CHANGE_PERMISSION):
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=str(payment_id),
+            description="Eliminación de evidencia denegada",
+        )
+        raise PermissionDenied("No tiene permiso para editar pagos.")
+
+    stored_files = []
+    removal_warnings = []
+
+    try:
+        with transaction.atomic():
+            payment = Payment.objects.select_for_update().get(pk=payment_id)
+            current = payment.evidence_files.select_for_update().filter(pk=evidence.pk).first()
+            if current is None:
+                raise ValidationError({"evidence": "La evidencia ya no existe en este pago."})
+
+            stored_files = _delete_evidence_rows([current])
+            _audit_success(
+                actor=actor,
+                action=action,
+                target_id=_target_id(payment),
+                description="Eliminación de evidencia de pago",
+            )
+    except Exception:
+        _audit_failure(
+            actor=actor,
+            action=action,
+            target_id=str(payment_id),
+            description="Eliminación de evidencia rechazada",
+        )
+        raise
+
+    _schedule_file_deletion(stored_files, removal_warnings)
+    return removal_warnings
