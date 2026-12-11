@@ -83,9 +83,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** rutas protegidas, filtros/paginación correctos y consultas auditadas sin bucles.
 
-## - [ ] T04 — Alta y edición con contactos y cuentas
+## - [x] T04 — Alta y edición con contactos y cuentas
 
-- **Estado:** TODO.
+- **Estado:** COMPLETED — veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner (2026-12-10). Corrección de H-01 y H-02 implementada y verificada: `make check-prod && make verify` verdes (342 pruebas, cobertura 96 %). Validación manual del Product Owner: «Nuevo registro» y «Editar» visibles en el Directorio; la eliminación corresponde a T05.
 - **Gate:** HUMANO — operaciones de escritura y permisos.
 - **Dependencias:** T03 `COMPLETED`.
 - **allowed_files:**
@@ -93,14 +93,19 @@
   - `apps/directory/views.py`
   - `apps/directory/urls.py`
   - `templates/directory/form.html`
+  - `templates/directory/list.html`
+  - `templates/directory/detail.html`
   - `templates/directory/_contact_formset.html`
   - `templates/directory/_bank_account_formset.html`
   - `static/directory/formset.js`
   - `tests/directory/test_views_create_edit.py`
   - `tests/directory/test_formsets.py`
-- **Entregable:** formularios GET/POST de alta y edición con secciones responsivas, formsets de contactos/cuentas, agregar/quitar filas, validación completa, escritura atómica, trazabilidad de actor y auditoría.
+  - `tests/directory/test_ui_actions.py`
+- **Entregable:** formularios GET/POST de alta y edición con secciones responsivas, formsets de contactos/cuentas, agregar/quitar filas, validación completa, escritura atómica, trazabilidad de actor y auditoría. Incluye la corrección de los hallazgos del Reviewer:
+  - **H-01 — Puntos de entrada y acciones visibles:** añadir en `templates/directory/list.html` el botón «Nuevo registro» hacia `directory:create` condicionado por `{% if perms.directory.add_directoryentry %}` y la acción «Editar» por fila hacia `directory:edit` condicionada por `{% if perms.directory.change_directoryentry %}`; añadir en `templates/directory/detail.html` el botón «Editar» condicionado por `{% if perms.directory.change_directoryentry %}`. La acción «Eliminar» no se añade aquí: pertenece a T05 y requiere `delete_directoryentry`.
+  - **H-02 — Evento único de auditoría de fallo:** elegir una sola capa para auditar el fallo de validación de escritura. Decisión: el servicio (`apps/directory/services.py`) es la única capa que audita `ValidationError`; la vista deja de llamar a `_record_invalid_form(...)` dentro del `except ValidationError` de `entry_create` y `entry_edit`, conservando ese registro solo en la rama de formularios inválidos (donde el servicio no se invoca). Añadir una prueba que fuerce un `ValidationError` desde la ruta del servicio y verifique que existe exactamente un evento `FAILURE`.
 - **Verify:** `make check-prod && make verify`.
-- **Cierre esperado:** alta mínima y completa, edición y gestion de filas relacionadas verdes; `READY_FOR_REVIEW`.
+- **Cierre esperado:** alta mínima y completa, edición y gestion de filas relacionadas verdes; acciones de alta y edición visibles según rol (Administrador/Editor las ven, Visor no) y denegaciones de servidor que siguen respondiendo 403 y auditándose; exactamente un evento de fallo por operación; `READY_FOR_REVIEW`.
 
 ## - [ ] T05 — Eliminación y protección de integridad
 
@@ -111,6 +116,7 @@
   - `apps/directory/services.py`
   - `apps/directory/views.py`
   - `apps/directory/urls.py`
+  - `templates/directory/list.html`
   - `templates/directory/detail.html`
   - `templates/directory/delete_confirm.html`
   - `tests/directory/test_delete_service.py`

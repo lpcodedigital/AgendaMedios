@@ -10,7 +10,12 @@
         Reporteros y medios registrados. Resultados: {{ page_obj.paginator.count }}.
       </p>
     </div>
-    <a href="{% url 'accounts:home' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+    <div class="d-flex flex-wrap gap-2">
+      {% if perms.directory.add_directoryentry %}
+        <a href="{% url 'directory:create' %}" class="btn btn-primary">Nuevo registro</a>
+      {% endif %}
+      <a href="{% url 'accounts:home' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+    </div>
   </div>
 
   <form method="get" class="card card-body shadow-sm mb-4">
@@ -91,7 +96,7 @@
             <th scope="col">Municipio</th>
             <th scope="col">Responsable</th>
             <th scope="col">Actualizado</th>
-            <th scope="col" class="text-end">Detalle</th>
+            <th scope="col" class="text-end">Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -105,12 +110,22 @@
               <td>{{ entry.responsible|default:"—" }}</td>
               <td>{{ entry.updated_at|date:"Y-m-d H:i" }}</td>
               <td class="text-end">
-                <a
-                  href="{% url 'directory:detail' entry.pk %}"
-                  class="btn btn-outline-secondary btn-sm"
-                >
-                  Ver
-                </a>
+                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                  <a
+                    href="{% url 'directory:detail' entry.pk %}"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    Ver
+                  </a>
+                  {% if perms.directory.change_directoryentry %}
+                    <a
+                      href="{% url 'directory:edit' entry.pk %}"
+                      class="btn btn-outline-primary btn-sm"
+                    >
+                      Editar
+                    </a>
+                  {% endif %}
+                </div>
               </td>
             </tr>
           {% empty %}
