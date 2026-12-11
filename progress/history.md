@@ -1121,3 +1121,29 @@
 - Resultado: T07 marcada `COMPLETED`; la feature `03-directorio` queda `COMPLETED`; el puntero queda `IDLE`, sin tarea activa.
 - Pendiente: la fase 4 (`04-pagos`) requiere especificación y aprobación explícita del Product Owner antes de generar `plan.md`, `task.md` o código de producto.
 - Alcance: no se abrió una nueva feature, no se modificó código de producto, no se reejecutaron operaciones mutantes, no se invocaron subagentes y no se realizaron commits ni mutaciones de git.
+
+## 2026-12-10 — Inicio de especificación de Pagos
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación funcional: snapshot inmutable del destinatario, destinatario no editable, monto positivo en MXN, periodo y fecha de depósito no futuros, duplicidad permitida con advertencia, evidencias opcionales con límites, eliminación física de pago y archivos por Administrador, downloads autenticados y protección del Directorio.
+- Entregable: `spec/features/04-pagos/spec.md`, con alcance, diecisiete reglas de negocio, dieciséis criterios de aceptación, riesgos, gates y evidencias de cierre.
+- Actualización: `AGENTS.md`, roadmap, README y puntero reflejan `04-pagos` en especificación, con `IDLE` y sin plan, tareas ni archivos permitidos.
+- Alcance: no se generaron `plan.md`, `task.md` ni código de producto; no se invocaron subagentes ni se realizaron commits o mutaciones de git.
+
+## 2026-12-10 — Plan y tareas de Pagos documentados
+
+- Rol: Product Owner y Lead Planner.
+- Aprobación: el Product Owner aprobó `spec/features/04-pagos/spec.md`.
+- Investigación: Context7 sirvió documentación Django 5.2 estable y Pillow 13. Se verificaron `FileField`, uploads múltiples, `FileResponse`, `transaction.on_commit`, formularios de archivos y validación segura de imágenes.
+- Entregables: `plan.md` con modelos de pago/evidencia, snapshot, fechas, duplicidad, archivos, permisos, auditoría, UI y pruebas; `task.md` con ocho tareas, gates y `allowed_files`.
+- Decisiones técnicas: archivos privados con UUID, límites 10×15 MB, validación de contenido, eliminación física tras commit y auditoría con identificación histórica.
+- Actualización: `AGENTS.md`, roadmap, README y puntero apuntan a `04-pagos`; el puntero queda `IDLE`, sin tarea activa ni archivos permitidos.
+- Estado: plan y tareas `PENDIENTES DE AUTORIZACIÓN`; no se creó código de producto ni se ejecutaron migraciones.
+
+## 2026-12-10 — Autorización de plan, tareas y restricción de apertura
+
+- Rol: Product Owner.
+- Aprobación: `plan.md` y `task.md` de `04-pagos` autorizados para ejecución.
+- Restricción expresa: el Lead Planner no debe abrir ninguna sesión ni iniciar T01; la apertura queda a cargo del Product Owner.
+- Estado del puntero: feature `04-pagos`, sin tarea activa, `IDLE`, rutas de spec/plan/task y `allowed_files` vacío.
+- Alcance: no se abrió T01 ni se creó código de producto; solo se actualizaron estado documental y bitácora.
