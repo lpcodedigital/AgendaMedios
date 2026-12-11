@@ -10,21 +10,30 @@ archivos se sirven únicamente por estas vistas privadas, nunca por
 
 from pathlib import Path
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import FileResponse, Http404
-from django.shortcuts import render
-from django.views.decorators.http import require_GET
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.audit.models import AuditEvent
 from apps.audit.services import record_failure, record_success
 
+from .files import MAX_EVIDENCE_FILES, MAX_EVIDENCE_SIZE
+from .forms import PaymentWithEvidenceForm, save_payment_from_form
 from .models import PaymentEvidence
 from .selectors import (
     filter_payments,
     get_payment_detail,
     get_payment_evidence,
     paginate_payments,
+)
+from .services import (
+    ADD_PERMISSION,
+    CHANGE_PERMISSION,
+    DuplicatePaymentWarning,
 )
 
 VIEW_PERMISSION = "payments.view_payment"
@@ -81,6 +90,82 @@ def _query_string_without_page(request):
     params = request.GET.copy()
     params.pop("page", None)
     return params.urlencode()
+
+
+def _require_write(request, *, permission, action, description, target_id=""):
+    """Exige un permiso de escritura y audita la denegación en servidor."""
+    if request.user.has_perm(permission):
+        return
+    record_failure(
+        action=action,
+        module=AuditEvent.Module.PAYMENTS,
+        actor=request.user,
+        target_type="payment",
+        target_id=str(target_id),
+        description=description,
+    )
+    raise PermissionDenied
+
+
+def _record_invalid_form(request, *, action, target_id=""):
+    """Audita un formulario de alta o edición rechazado.
+
+    El servicio solo audita los fallos que ocurren después de un formulario
+    válido; por eso este evento es el único registro de una validación de
+    formulario fallida.
+    """
+    record_failure(
+        action=action,
+        module=AuditEvent.Module.PAYMENTS,
+        actor=request.user,
+        target_type="payment",
+        target_id=str(target_id),
+        description="Datos del formulario de pago inválidos",
+    )
+
+
+def _validation_message(error):
+    """Extrae un mensaje legible de un ``ValidationError`` del servicio."""
+    if hasattr(error, "message_dict"):
+        messages_text = [message for values in error.message_dict.values() for message in values]
+        if messages_text:
+            return " ".join(messages_text)
+    if error.messages:
+        return " ".join(error.messages)
+    return "No fue posible guardar el pago. Revise los datos."
+
+
+def _render_payment_form(request, *, mode, form, payment=None, duplicate=None):
+    """Renderiza el formulario compartido conservando errores y advertencias."""
+    return render(
+        request,
+        "payments/form.html",
+        {
+            "mode": mode,
+            "form": form,
+            "payment": payment,
+            "duplicate": duplicate,
+            "today": timezone.localdate(),
+            "max_evidence_files": MAX_EVIDENCE_FILES,
+            "max_evidence_size_mb": MAX_EVIDENCE_SIZE // (1024 * 1024),
+        },
+    )
+
+
+def _get_payment_or_404(request, payment_id, *, action):
+    """Recupera el pago o audita el intento sobre un identificador inexistente."""
+    payment = get_payment_detail(payment_id)
+    if payment is None:
+        record_failure(
+            action=action,
+            module=AuditEvent.Module.PAYMENTS,
+            actor=request.user,
+            target_type="payment",
+            target_id=str(payment_id),
+            description="Pago no encontrado",
+        )
+        raise Http404("Pago no encontrado.")
+    return payment
 
 
 @login_required
@@ -144,6 +229,102 @@ def payment_detail(request, payment_id):
         description="Consulta del detalle de pago",
     )
     return render(request, "payments/detail.html", {"payment": payment})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def payment_create(request):
+    """Alta de un pago con snapshot y evidencias opcionales.
+
+    El servicio es la única capa que audita el éxito y los fallos de escritura.
+    La vista audita la denegación de permisos y un formulario inválido, y
+    presenta la advertencia de duplicidad sin haber persistido nada.
+    """
+    action = AuditEvent.Action.CREATE_PAYMENT
+    _require_write(
+        request,
+        permission=ADD_PERMISSION,
+        action=action,
+        description="Alta de pago denegada",
+    )
+
+    if request.method == "POST":
+        form = PaymentWithEvidenceForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                payment = save_payment_from_form(actor=request.user, form=form)
+            except DuplicatePaymentWarning as warning:
+                messages.warning(request, str(warning))
+                return _render_payment_form(
+                    request,
+                    mode="create",
+                    form=form,
+                    duplicate=warning.duplicate,
+                )
+            except ValidationError as error:
+                # El servicio ya auditó este fallo; no se registra dos veces.
+                form.add_error(None, _validation_message(error))
+            else:
+                messages.success(request, "Pago registrado correctamente.")
+                return redirect("payments:detail", payment_id=payment.pk)
+        else:
+            _record_invalid_form(request, action=action)
+    else:
+        form = PaymentWithEvidenceForm()
+
+    return _render_payment_form(request, mode="create", form=form)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def payment_edit(request, payment_id):
+    """Edición de monto, periodo, fecha, notas y evidencias de un pago.
+
+    El destinatario y su snapshot son inmutables: la plantilla no permite
+    cambiarlos y el servicio ignora cualquier intento. Una advertencia de
+    duplicidad excluye el propio pago y no persiste nada hasta confirmar.
+    """
+    action = AuditEvent.Action.UPDATE_PAYMENT
+    _require_write(
+        request,
+        permission=CHANGE_PERMISSION,
+        action=action,
+        description="Edición de pago denegada",
+        target_id=payment_id,
+    )
+    payment = _get_payment_or_404(request, payment_id, action=action)
+
+    if request.method == "POST":
+        form = PaymentWithEvidenceForm(request.POST, request.FILES, instance=payment)
+        if form.is_valid():
+            try:
+                saved = save_payment_from_form(actor=request.user, form=form)
+            except DuplicatePaymentWarning as warning:
+                messages.warning(request, str(warning))
+                return _render_payment_form(
+                    request,
+                    mode="edit",
+                    form=form,
+                    payment=payment,
+                    duplicate=warning.duplicate,
+                )
+            except ValidationError as error:
+                # El servicio ya auditó este fallo; no se registra dos veces.
+                form.add_error(None, _validation_message(error))
+            else:
+                messages.success(request, "Pago actualizado correctamente.")
+                return redirect("payments:detail", payment_id=saved.pk)
+        else:
+            _record_invalid_form(request, action=action, target_id=payment.pk)
+    else:
+        form = PaymentWithEvidenceForm(instance=payment)
+
+    return _render_payment_form(
+        request,
+        mode="edit",
+        form=form,
+        payment=payment,
+    )
 
 
 @login_required

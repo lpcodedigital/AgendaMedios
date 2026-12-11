@@ -14,9 +14,14 @@
         Pago del periodo {{ payment.period_month|stringformat:"02d" }}/{{ payment.period_year }}.
       </p>
     </div>
-    <a href="{% url 'payments:list' %}" class="btn btn-outline-secondary">
-      Volver al listado
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+      {% if perms.payments.change_payment %}
+        <a href="{% url 'payments:edit' payment.pk %}" class="btn btn-primary">Editar</a>
+      {% endif %}
+      <a href="{% url 'payments:list' %}" class="btn btn-outline-secondary">
+        Volver al listado
+      </a>
+    </div>
   </div>
 
   <div class="row g-4">
