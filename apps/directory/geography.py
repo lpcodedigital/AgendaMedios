@@ -1,0 +1,135 @@
+"""Catálogo municipal de Yucatán y su carga idempotente.
+
+Las claves y nombres provienen del Catálogo Único de Claves Geoestadísticas
+del INEGI para la entidad 31 (Yucatán). La lista validada se conserva aquí
+para que el sistema no dependa de servicios externos en tiempo de ejecución.
+"""
+
+from django.apps import apps as global_apps
+from django.db import transaction
+
+# 106 municipios con clave INEGI de cinco dígitos, en orden alfabético por clave.
+MUNICIPALITY_CATALOG = (
+    ("31001", "Abalá"),
+    ("31002", "Acanceh"),
+    ("31003", "Akil"),
+    ("31004", "Baca"),
+    ("31005", "Bokobá"),
+    ("31006", "Buctzotz"),
+    ("31007", "Cacalchén"),
+    ("31008", "Calotmul"),
+    ("31009", "Cansahcab"),
+    ("31010", "Cantamayec"),
+    ("31011", "Celestún"),
+    ("31012", "Cenotillo"),
+    ("31013", "Conkal"),
+    ("31014", "Cuncunul"),
+    ("31015", "Cuzamá"),
+    ("31016", "Chacsinkín"),
+    ("31017", "Chankom"),
+    ("31018", "Chapab"),
+    ("31019", "Chemax"),
+    ("31020", "Chicxulub Pueblo"),
+    ("31021", "Chichimilá"),
+    ("31022", "Chikindzonot"),
+    ("31023", "Chocholá"),
+    ("31024", "Chumayel"),
+    ("31025", "Dzan"),
+    ("31026", "Dzemul"),
+    ("31027", "Dzidzantún"),
+    ("31028", "Dzilam de Bravo"),
+    ("31029", "Dzilam González"),
+    ("31030", "Dzitás"),
+    ("31031", "Dzoncauich"),
+    ("31032", "Espita"),
+    ("31033", "Halachó"),
+    ("31034", "Hocabá"),
+    ("31035", "Hoctún"),
+    ("31036", "Homún"),
+    ("31037", "Huhí"),
+    ("31038", "Hunucmá"),
+    ("31039", "Ixil"),
+    ("31040", "Izamal"),
+    ("31041", "Kanasín"),
+    ("31042", "Kantunil"),
+    ("31043", "Kaua"),
+    ("31044", "Kinchil"),
+    ("31045", "Kopomá"),
+    ("31046", "Mama"),
+    ("31047", "Maní"),
+    ("31048", "Maxcanú"),
+    ("31049", "Mayapán"),
+    ("31050", "Mérida"),
+    ("31051", "Mocochá"),
+    ("31052", "Motul"),
+    ("31053", "Muna"),
+    ("31054", "Muxupip"),
+    ("31055", "Opichén"),
+    ("31056", "Oxkutzcab"),
+    ("31057", "Panabá"),
+    ("31058", "Peto"),
+    ("31059", "Progreso"),
+    ("31060", "Quintana Roo"),
+    ("31061", "Río Lagartos"),
+    ("31062", "Sacalum"),
+    ("31063", "Samahil"),
+    ("31064", "Sanahcat"),
+    ("31065", "San Felipe"),
+    ("31066", "Santa Elena"),
+    ("31067", "Seyé"),
+    ("31068", "Sinanché"),
+    ("31069", "Sotuta"),
+    ("31070", "Sucilá"),
+    ("31071", "Sudzal"),
+    ("31072", "Suma"),
+    ("31073", "Tahdziú"),
+    ("31074", "Tahmek"),
+    ("31075", "Teabo"),
+    ("31076", "Tecoh"),
+    ("31077", "Tekal de Venegas"),
+    ("31078", "Tekantó"),
+    ("31079", "Tekax"),
+    ("31080", "Tekit"),
+    ("31081", "Tekom"),
+    ("31082", "Telchac Pueblo"),
+    ("31083", "Telchac Puerto"),
+    ("31084", "Temax"),
+    ("31085", "Temozón"),
+    ("31086", "Tepakán"),
+    ("31087", "Tetiz"),
+    ("31088", "Teya"),
+    ("31089", "Ticul"),
+    ("31090", "Timucuy"),
+    ("31091", "Tinum"),
+    ("31092", "Tixcacalcupul"),
+    ("31093", "Tixkokob"),
+    ("31094", "Tixméhuac"),
+    ("31095", "Tixpéual"),
+    ("31096", "Tizimín"),
+    ("31097", "Tunkás"),
+    ("31098", "Tzucacab"),
+    ("31099", "Uayma"),
+    ("31100", "Ucú"),
+    ("31101", "Umán"),
+    ("31102", "Valladolid"),
+    ("31103", "Xocchel"),
+    ("31104", "Yaxcabá"),
+    ("31105", "Yaxkukul"),
+    ("31106", "Yobaín"),
+)
+
+
+def sync_municipalities(sender=None, apps=None, using="default", **kwargs):
+    """Crea o actualiza el catálogo municipal sin duplicar ni eliminar filas.
+
+    Se conecta a ``post_migrate`` para que una base recién migrada quede con
+    los 106 municipios. Es idempotente y no elimina registros ajenos al
+    catálogo versionado.
+    """
+    registry = apps or global_apps
+    municipality_model = registry.get_model("directory", "Municipality")
+
+    with transaction.atomic(using=using):
+        manager = municipality_model.objects.using(using)
+        for code, name in MUNICIPALITY_CATALOG:
+            manager.update_or_create(code=code, defaults={"name": name})

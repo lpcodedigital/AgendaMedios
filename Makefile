@@ -35,5 +35,5 @@ verify: ## Valida Compose, prepara migraciones de testing y ejecuta la puerta.
 check-prod: ## Valida production sin desplegar ni usar secretos reales.
 	./scripts/check-production.sh
 
-smoke: prepare ## Ejecuta el humo integral (salud, persistencia, aislamiento, production y dependencias).
+smoke: prepare ## Ejecuta el humo integral (salud, persistencia, aislamiento, production, dependencias, seguridad y Directorio).
 	./scripts/smoke.sh

@@ -4,9 +4,11 @@ Sistema web privado para centralizar el directorio de reporteros y medios, regis
 
 ## Estado actual
 
-Las features `01-base-proyecto` y `02-usuarios-seguridad` están completadas y auditadas. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
+Las features `01-base-proyecto`, `02-usuarios-seguridad` y `03-directorio` están completadas y auditadas. La base incluye Django, PostgreSQL, Docker Compose multientorno, dependencias bloqueadas, estáticos locales y verificación integral.
 
-La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10. No hay feature activa ni tarea abierta; la siguiente fase (`03-directorio`) queda pendiente de aprobación del Product Owner y de su especificación, plan y tareas antes de iniciar implementación.
+La fase 2 incorpora perfil y roles, auditoría append-only, autenticación y sesiones, contraseñas y administración de usuarios, consulta de auditoría y cuentas iniciales, integración y humo de seguridad. T01 a T08 están completadas y la feature fue cerrada con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10.
+
+La feature `03-directorio` está completada y auditada; su especificación, plan y tareas están aprobados y autorizados. T01 (modelos, catálogo de 106 municipios, permisos y auditoría) está completada y verificada. T02 (servicios, formularios y formsets) está completada y verificada, con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner. T03 (listado, búsqueda, filtros y detalle) está completada y verificada, con veredicto `APPROVED` confirmatorio del Reviewer independiente y aprobación del Product Owner. T04 (alta y edición con contactos y cuentas) está completada y verificada, con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10; incluye acciones visibles de alta y edición según permisos y evento único de auditoría de fallo. T05 (eliminación y protección de integridad) está completada y verificada, con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10; incluye eliminación solo POST exclusiva de Administrador, cascada de contactos/cuentas y protección preparada para Pagos. T06 (integración, humo y documentación) está completada y verificada, con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10; añade un humo de Directorio aislado en el entorno testing, actualiza esta documentación y refuerza las comprobaciones de la puerta. T07 (auditoría independiente de cierre) está completada, con veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner el 2026-12-10. No hay feature activa ni tarea abierta; la fase 4 (`04-pagos`) está pendiente de especificación y aprobación.
 
 La documentación funcional y técnica se encuentra en:
 
@@ -15,6 +17,7 @@ La documentación funcional y técnica se encuentra en:
 - `spec/constitution/`: misión, roadmap y stack aprobados.
 - `spec/features/01-base-proyecto/`: especificación, plan y tareas de la base completada.
 - `spec/features/02-usuarios-seguridad/`: especificación, plan y tareas de la feature completada.
+- `spec/features/03-directorio/`: especificación, plan y tareas de la feature completada y auditada.
 - `progress/`: puntero de estado e historial de evidencias.
 
 ## Stack aprobado
@@ -105,6 +108,16 @@ make down
 
 Los administradores pueden consultar el historial de solo lectura en `/audit/`; el listado admite filtros simples y cada consulta queda auditada sin generar bucles.
 
+## Directorio
+
+El Directorio privado está disponible en `/directory/` para los usuarios autenticados con permiso de consulta. Permite alta, búsqueda, filtros combinables, paginación de 25 registros, detalle con contactos, cuentas y trazabilidad, edición y eliminación física confirmada.
+
+- **Administrador:** consultar, crear, editar y eliminar.
+- **Editor:** consultar, crear y editar.
+- **Visor:** únicamente consultar.
+
+Las denegaciones se aplican en servidor, responden 403 y quedan auditadas. Cada consulta genera un evento `VIEW_DIRECTORY`; las escrituras registran `CREATE_DIRECTORY`, `UPDATE_DIRECTORY` o `DELETE_DIRECTORY` con el folio como objetivo seguro, sin números de tarjeta, cuentas, claves, teléfonos, correos ni contraseñas. El catálogo inicial contiene los 106 municipios de Yucatán y se carga de forma idempotente. La eliminación solo acepta POST, es exclusiva de administradores y conserva el evento de auditoría y el folio.
+
 Verificaciones disponibles:
 
 ```sh
@@ -116,4 +129,4 @@ make check-prod
 
 `make help` muestra los comandos operativos. La puerta obligatoria de calidad es `scripts/verify.sh`.
 
-`make smoke` ejecuta el humo integral de la aplicación y de la configuración Docker. Incluye un humo de seguridad en el entorno testing aislado que comprueba la protección de rutas, login y logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña y consulta de auditoría. Ese humo genera credenciales desechables en tiempo de ejecución, no lee `.env` y no usa secretos reales. `make verify` ejecuta ese humo de seguridad antes de la suite completa.
+`make smoke` ejecuta el humo integral de la aplicación y de la configuración Docker. Incluye un humo de seguridad en el entorno testing aislado que comprueba la protección de rutas, login y logout, cuentas iniciales, matriz de roles, cambio obligatorio de contraseña y consulta de auditoría. Incluye además un humo de Directorio en el mismo entorno aislado que comprueba el catálogo de 106 municipios, la matriz de permisos, el alta con contactos y cuentas, la búsqueda con filtros y paginación, la edición de relaciones, la eliminación con cascada y la auditoría sin datos sensibles. Ambos humos generan credenciales desechables en tiempo de ejecución, no leen `.env` y no usan secretos reales. `make verify` ejecuta el humo de seguridad antes de la suite completa.

@@ -9,6 +9,7 @@ urlpatterns = [
     path("health/", health, name="health"),
     path("accounts/", include("apps.accounts.urls")),
     path("audit/", include("apps.audit.urls")),
+    path("directory/", include("apps.directory.urls")),
     path(
         "",
         RedirectView.as_view(pattern_name="accounts:home", permanent=False),

@@ -36,11 +36,16 @@ class AuditEvent(models.Model):
         RESET_PASSWORD = "RESET_PASSWORD", "Restablecimiento de contraseña"
         VIEW_USERS = "VIEW_USERS", "Consulta de usuarios"
         VIEW_AUDIT = "VIEW_AUDIT", "Consulta de auditoría"
+        CREATE_DIRECTORY = "CREATE_DIRECTORY", "Alta en Directorio"
+        UPDATE_DIRECTORY = "UPDATE_DIRECTORY", "Edición en Directorio"
+        DELETE_DIRECTORY = "DELETE_DIRECTORY", "Eliminación en Directorio"
+        VIEW_DIRECTORY = "VIEW_DIRECTORY", "Consulta de Directorio"
 
     class Module(models.TextChoices):
         AUTHENTICATION = "AUTHENTICATION", "Autenticación"
         ACCOUNTS = "ACCOUNTS", "Usuarios"
         AUDIT = "AUDIT", "Auditoría"
+        DIRECTORY = "DIRECTORY", "Directorio"
 
     class Result(models.TextChoices):
         SUCCESS = "SUCCESS", "Éxito"
