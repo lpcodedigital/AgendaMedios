@@ -1,6 +1,6 @@
 # Tareas — Feature 05: Reportes y dashboard
 
-- **Estado del documento:** AUTORIZADO PARA EJECUCIÓN — Product Owner, 2026-12-15.
+- **Estado del documento:** COMPLETADA — Product Owner, 2026-12-15 (reportes y exportaciones diferidos a una feature futura).
 - **Fecha:** 2026-12-15.
 - **Especificación:** `spec.md` — aprobada.
 - **Plan:** `plan.md`.
@@ -38,8 +38,9 @@
 - **Verify:** `make check-prod && make verify`.
 - **Cierre esperado:** dashboard y navegación responsivos, permisos correctos y verificación verde; `COMPLETED` tras veredicto `APPROVED` del Reviewer independiente y aprobación del Product Owner.
 
-## Tareas pendientes de planificación
+## Alcance diferido
 
-Los reportes filtrados por periodo y la exportación a Excel/PDF se definirán en
-este archivo después de cerrar T01, conforme a la especificación y al harness.
-No se planifican ni ejecutan antes de ese cierre.
+Por decisión del Product Owner (2026-12-15), los reportes filtrados por periodo
+y la exportación a Excel/PDF quedaron diferidos a una feature futura. No forman
+parte de esta feature; no hay tareas pendientes en la fase 5 y se planificarán
+conforme al harness cuando el Product Owner los autorice.
