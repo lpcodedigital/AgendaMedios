@@ -18,8 +18,9 @@ migraciones.
 El primer corte (T01) ya fue implementado como cambio auxiliar autorizado por el
 Product Owner y esta documentación lo regulariza. El plan describe el diseño
 resultante para que la tarea pueda auditarse y cerrarse con el flujo ordinario.
-Las tareas de reportes filtrados y exportaciones se planificarán después de
-cerrar T01.
+Por decisión del Product Owner (2026-12-15), los reportes filtrados y la
+exportación Excel/PDF quedaron diferidos a una feature futura y no forman parte
+del alcance de esta feature.
 
 ## 3. Diseño
 

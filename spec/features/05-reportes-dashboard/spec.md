@@ -1,6 +1,7 @@
 # Feature 05 — Reportes y dashboard
 
 - **Estado:** APROBADO.
+- **Cierre de la feature:** COMPLETED — Product Owner, 2026-12-15 (reportes filtrados y exportación Excel/PDF diferidos a una feature futura).
 - **Fecha:** 2026-12-15.
 - **Aprobada por:** Product Owner, 2026-12-15.
 - **Dependencia:** `04-pagos` — `COMPLETED`.
@@ -12,8 +13,9 @@ El primer corte de esta feature —dashboard inicial y navegación con sidebar�
 implementó el 2026-12-15 como **cambio auxiliar de emergencia fuera del flujo
 SDD**, autorizado expresamente por el Product Owner. Esta especificación lo
 formaliza de forma retroactiva y deja constancia transparente de esa origen en
-`progress/history.md`. El resto de la fase (reportes filtrados y exportaciones)
-se ejecutará conforme al flujo ordinario del harness.
+`progress/history.md`. Por decisión del Product Owner (2026-12-15), el resto del
+alcance original (reportes filtrados y exportación Excel/PDF) se difiere a una
+feature futura y no forma parte de esta feature.
 
 El avance de configuración `CSRF_TRUSTED_ORIGINS` (usado para el túnel ngrok de
 demostración) **no forma parte de esta feature**: queda documentado como avance
@@ -21,16 +23,17 @@ auxiliar y se formalizará en la fase `06-produccion`.
 
 ## 1. Objetivo
 
-Entregar el dashboard inicial que se muestra tras iniciar sesión, una navegación
-consistente con sidebar responsivo y, en tareas posteriores de esta misma
-feature, reportes filtrados por periodo con exportación a Excel y PDF.
+Entregar el dashboard inicial que se muestra tras iniciar sesión y una navegación
+consistente con sidebar responsivo. Los reportes filtrados y la exportación a
+Excel/PDF quedaron diferidos a una feature futura por decisión del Product Owner.
 
 ## 2. Por qué
 
 Los módulos de Directorio y Pagos ya están completos, pero el usuario aterriza en
 una página mínima y la navegación superior agrupa enlaces sin jerarquía. Esta
 feature ofrece una portada con indicadores por periodo y una navegación agrupada
-que escala a móvil y escritorio, y prepara la base para los reportes exportables.
+que escala a móvil y escritorio, y deja el antecedente para los reportes
+exportables, que se atenderán en una feature futura.
 
 ## 3. Alcance
 
@@ -49,12 +52,13 @@ que escala a móvil y escritorio, y prepara la base para los reportes exportable
   - **Configuración**: Usuarios y Auditoría.
 - Visibilidad de opciones condicionada por permisos; el rol Visor ve montos.
 - Diseño responsivo para móvil y escritorio.
-- Reportes filtrados por periodo con exportación a Excel y PDF (tareas
-  posteriores de esta feature).
 - Pruebas, verificación y documentación.
 
 ### Fuera
 
+- Reportes filtrados por periodo y exportación a Excel/PDF: diferidos por
+  decisión del Product Owner (2026-12-15) a una feature futura; no forman parte
+  de esta feature ni de su cierre.
 - Nuevas dependencias; se reutilizan Bootstrap 5.3.9 y Chart.js 4.6.3 ya
   vendorizados.
 - Cambios en modelos, migraciones o reglas de negocio de Directorio o Pagos.
@@ -129,8 +133,9 @@ gráficas se incrustan con `json_script` y se dibujan con JavaScript propio.
 | CA-10 | Las pruebas existentes de acceso y navegación siguen en verde y hay pruebas nuevas del dashboard y del layout. |
 | CA-11 | `scripts/verify.sh` y `make check-prod` terminan correctamente. |
 
-## 7. Tareas posteriores de la feature
+## 7. Alcance diferido
 
-Después de cerrar el primer corte se planificarán las tareas de reportes
-filtrados por periodo y exportación a Excel/PDF, respetando los permisos y sin
-dependencias nuevas (openpyxl y WeasyPrint ya están autorizados en el stack).
+Por decisión del Product Owner (2026-12-15), los reportes filtrados por periodo
+y la exportación a Excel/PDF quedaron diferidos a una feature futura. No forman
+parte de esta feature ni de su cierre; se planificarán conforme al harness
+cuando el Product Owner los autorice.
