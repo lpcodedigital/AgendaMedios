@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.audit.models import AuditEvent
 from apps.audit.services import record_failure, record_success
+from apps.core.dashboard import build_dashboard_context
 
 from .forms import UserAccountForm
 from .roles import EDITOR, ROLE_NAMES, get_user_role
@@ -26,8 +27,10 @@ MANAGE_USERS_PERMISSION = "accounts.manage_users"
 
 @login_required
 def home(request):
-    """Página mínima autenticada, sin datos de negocio."""
-    return render(request, "accounts/home.html", {"role": get_user_role(request.user)})
+    """Dashboard: primer tablero que se muestra tras iniciar sesión."""
+    context = build_dashboard_context(request.user)
+    context["role"] = get_user_role(request.user)
+    return render(request, "accounts/dashboard.html", context)
 
 
 def _require_manage_users(request, *, action, description, target_id=""):

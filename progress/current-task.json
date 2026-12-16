@@ -1,11 +1,11 @@
 {
   "proyecto": "AgendaMedios",
-  "feature_activa": "04-pagos",
+  "feature_activa": "05-reportes-dashboard",
   "tarea_activa": null,
   "estado": "IDLE",
   "responsable": null,
-  "spec": "spec/features/04-pagos/spec.md",
-  "plan": "spec/features/04-pagos/plan.md",
-  "task": "spec/features/04-pagos/task.md",
+  "spec": "spec/features/05-reportes-dashboard/spec.md",
+  "plan": "spec/features/05-reportes-dashboard/plan.md",
+  "task": "spec/features/05-reportes-dashboard/task.md",
   "allowed_files": []
 }

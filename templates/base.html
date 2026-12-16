@@ -9,58 +9,209 @@
       rel="stylesheet"
       href="{% static 'vendor/bootstrap/5.3.9/css/bootstrap.min.css' %}"
     >
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_css %}{% endblock %}
   </head>
-  <body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container">
-        <a class="navbar-brand" href="{% url 'accounts:home' %}">AgendaMedios</a>
-        <div class="d-flex align-items-center gap-3">
+  <body class="app-body">
+    {% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+      <div class="app-shell">
+        {% if user.is_authenticated %}
+          <aside
+            class="offcanvas-lg offcanvas-start app-sidebar"
+            tabindex="-1"
+            id="appSidebar"
+            aria-labelledby="appSidebarLabel"
+          >
+            <div class="offcanvas-header app-sidebar-header d-lg-none">
+              <button
+                type="button"
+                class="btn-close btn-close-white ms-auto"
+                data-bs-dismiss="offcanvas"
+                data-bs-target="#appSidebar"
+                aria-label="Cerrar menú"
+              ></button>
+            </div>
+
+            <div class="offcanvas-body app-sidebar-body">
+              <div class="app-sidebar-inner">
+                <a class="app-brand" id="appSidebarLabel" href="{% url 'accounts:home' %}">
+                  AgendaMedios
+                </a>
+                <div class="app-profile">
+                <div class="app-profile-avatar">{{ user.get_username|slice:":1"|upper }}</div>
+                <div class="app-profile-text">
+                  <div class="app-profile-name">{{ user.get_username }}</div>
+                  {% if role %}<div class="app-profile-role">{{ role }}</div>{% endif %}
+                </div>
+              </div>
+
+              <nav class="app-nav" aria-label="Navegación principal">
+                <a
+                  class="app-nav-link{% if app == 'accounts' and url_name == 'home' %} active{% endif %}"
+                  href="{% url 'accounts:home' %}"
+                  {% if app == 'accounts' and url_name == 'home' %}aria-current="page"{% endif %}
+                >
+                  Dashboard
+                </a>
+
+                <button
+                  class="app-nav-toggle"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#navProfile"
+                  aria-expanded="true"
+                  aria-controls="navProfile"
+                >
+                  Mi perfil
+                  <span class="app-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="collapse show" id="navProfile">
+                  <ul class="app-subnav">
+                    <li>
+                      <a
+                        class="app-nav-link{% if url_name == 'password_change' %} active{% endif %}"
+                        href="{% url 'accounts:password_change' %}"
+                        {% if url_name == 'password_change' %}aria-current="page"{% endif %}
+                      >
+                        Cambiar contraseña
+                      </a>
+                    </li>
+                    <li>
+                      <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="app-nav-link app-nav-button">
+                          Cerrar sesión
+                        </button>
+                      </form>
+                    </li>
+                  </ul>
+                </div>
+
+                {% if perms.directory.view_directoryentry or perms.payments.view_payment %}
+                  <button
+                    class="app-nav-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navBitacora"
+                    aria-expanded="{% if app == 'directory' or app == 'payments' %}true{% else %}false{% endif %}"
+                    aria-controls="navBitacora"
+                  >
+                    Bitácora
+                    <span class="app-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div
+                    class="collapse{% if app == 'directory' or app == 'payments' %} show{% endif %}"
+                    id="navBitacora"
+                  >
+                    <ul class="app-subnav">
+                      {% if perms.directory.view_directoryentry %}
+                        <li>
+                          <a
+                            class="app-nav-link{% if app == 'directory' %} active{% endif %}"
+                            href="{% url 'directory:list' %}"
+                            {% if app == 'directory' %}aria-current="page"{% endif %}
+                          >
+                            Directorio
+                          </a>
+                        </li>
+                      {% endif %}
+                      {% if perms.payments.view_payment %}
+                        <li>
+                          <a
+                            class="app-nav-link{% if app == 'payments' %} active{% endif %}"
+                            href="{% url 'payments:list' %}"
+                            {% if app == 'payments' %}aria-current="page"{% endif %}
+                          >
+                            Pagos
+                          </a>
+                        </li>
+                      {% endif %}
+                    </ul>
+                  </div>
+                {% endif %}
+
+                {% if perms.accounts.manage_users or perms.audit.view_audit %}
+                  <button
+                    class="app-nav-toggle"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navConfig"
+                    aria-expanded="{% if app == 'audit' or url_name == 'user_list' or url_name == 'user_create' or url_name == 'user_detail' or url_name == 'user_edit' or url_name == 'password_reset' %}true{% else %}false{% endif %}"
+                    aria-controls="navConfig"
+                  >
+                    Configuración
+                    <span class="app-chevron" aria-hidden="true"></span>
+                  </button>
+                  <div
+                    class="collapse{% if app == 'audit' or url_name == 'user_list' or url_name == 'user_create' or url_name == 'user_detail' or url_name == 'user_edit' or url_name == 'password_reset' %} show{% endif %}"
+                    id="navConfig"
+                  >
+                    <ul class="app-subnav">
+                      {% if perms.accounts.manage_users %}
+                        <li>
+                          <a
+                            class="app-nav-link{% if url_name == 'user_list' or url_name == 'user_create' or url_name == 'user_detail' or url_name == 'user_edit' or url_name == 'password_reset' %} active{% endif %}"
+                            href="{% url 'accounts:user_list' %}"
+                            {% if url_name == 'user_list' or url_name == 'user_create' or url_name == 'user_detail' or url_name == 'user_edit' or url_name == 'password_reset' %}aria-current="page"{% endif %}
+                          >
+                            Usuarios
+                          </a>
+                        </li>
+                      {% endif %}
+                      {% if perms.audit.view_audit %}
+                        <li>
+                          <a
+                            class="app-nav-link{% if app == 'audit' %} active{% endif %}"
+                            href="{% url 'audit:event_list' %}"
+                            {% if app == 'audit' %}aria-current="page"{% endif %}
+                          >
+                            Auditoría
+                          </a>
+                        </li>
+                      {% endif %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </nav>
+              </div>
+            </div>
+          </aside>
+        {% endif %}
+
+        <div class="app-main">
           {% if user.is_authenticated %}
-            <span class="navbar-text text-white-50">{{ user.get_username }}</span>
-            {% if perms.accounts.manage_users %}
-              <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:user_list' %}">
-                Usuarios
-              </a>
-            {% endif %}
-            {% if perms.directory.view_directoryentry %}
-              <a class="btn btn-outline-light btn-sm" href="{% url 'directory:list' %}">
-                Directorio
-              </a>
-            {% endif %}
-            {% if perms.payments.view_payment %}
-              <a class="btn btn-outline-light btn-sm" href="{% url 'payments:list' %}">
-                Pagos
-              </a>
-            {% endif %}
-            {% if perms.audit.view_audit %}
-              <a class="btn btn-outline-light btn-sm" href="{% url 'audit:event_list' %}">
-                Auditoría
-              </a>
-            {% endif %}
-            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:password_change' %}">
-              Cambiar contraseña
-            </a>
-            <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-            </form>
+            <nav class="app-topbar d-lg-none" aria-label="Barra superior">
+              <button
+                class="app-menu-button"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#appSidebar"
+                aria-controls="appSidebar"
+                aria-label="Abrir menú"
+              >
+                <span></span><span></span><span></span>
+              </button>
+              <span class="app-topbar-brand">AgendaMedios</span>
+            </nav>
           {% endif %}
+
+          <main class="app-content{% if not user.is_authenticated %} app-content-auth{% endif %}">
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+          </main>
         </div>
       </div>
-    </nav>
-
-    <main class="container py-4">
-      {% if messages %}
-        {% for message in messages %}
-          <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
-            {{ message }}
-          </div>
-        {% endfor %}
-      {% endif %}
-
-      {% block content %}{% endblock %}
-    </main>
+    {% endwith %}
 
     <script src="{% static 'vendor/bootstrap/5.3.9/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
   </body>
 </html>
