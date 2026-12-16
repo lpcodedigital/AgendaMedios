@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard — AgendaMedios{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Dashboard</h1>
+      <p class="text-muted mb-0">
+        Bienvenido a AgendaMedios · Resumen de {{ current_year }}/{{ current_month|stringformat:"02d" }}
+        · Hola, {{ user.get_username }}.
+      </p>
+    </div>
+  </div>
+
+  {% if not perms.directory.view_directoryentry and not perms.payments.view_payment %}
+    <div class="alert alert-info" role="alert">
+      Tu cuenta todavía no tiene módulos asignados.
+    </div>
+  {% endif %}
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    {% if perms.directory.view_directoryentry %}
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">Reporteros</p>
+            <p class="display-6 fw-bold mb-0">{{ reporters_count }}</p>
+            <p class="text-muted small mb-0">Registrados en el Directorio</p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">Medios</p>
+            <p class="display-6 fw-bold mb-0">{{ media_count }}</p>
+            <p class="text-muted small mb-0">Registrados en el Directorio</p>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if perms.payments.view_payment %}
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">Pagos</p>
+            <p class="display-6 fw-bold mb-0">{{ payments_count }}</p>
+            <p class="text-muted small mb-0">Total general registrado</p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">Monto del mes</p>
+            <p class="display-6 fw-bold mb-0">${{ month_amount|floatformat:2 }}</p>
+            <p class="text-muted small mb-0">{{ month_payments_count }} pago{{ month_payments_count|pluralize }} este mes</p>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if perms.payments.view_payment %}
+    <div class="row row-cols-1 row-cols-lg-2 g-3 mb-4">
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">
+              Monto pagado en {{ current_year }}
+            </p>
+            <p class="h2 fw-bold mb-0">${{ year_amount|floatformat:2 }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <p class="text-muted text-uppercase small fw-semibold mb-1">Resumen del mes</p>
+            <p class="h2 fw-bold mb-1">${{ month_amount|floatformat:2 }}</p>
+            <p class="text-muted mb-0">
+              {{ month_payments_count }} pago{{ month_payments_count|pluralize }} este mes
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-xl-2 g-3">
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white fw-semibold">
+            Monto pagado por mes ({{ current_year }})
+          </div>
+          <div class="card-body">
+            <div class="dashboard-chart">
+              <canvas id="chartAmount" role="img" aria-label="Monto pagado por mes"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white fw-semibold">
+            Cantidad de pagos por mes ({{ current_year }})
+          </div>
+          <div class="card-body">
+            <div class="dashboard-chart">
+              <canvas id="chartCount" role="img" aria-label="Cantidad de pagos por mes"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if perms.payments.view_payment %}
+    {{ dashboard_data|json_script:"dashboard-data" }}
+    <script src="{% static 'vendor/chartjs/4.6.3/chart.umd.min.js' %}"></script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+  {% endif %}
+{% endblock %}
